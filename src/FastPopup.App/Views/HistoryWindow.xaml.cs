@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using FastPopup.App.Interop;
 using FastPopup.App.Services;
 using FastPopup.Core.Storage;
 
@@ -20,6 +21,9 @@ public partial class HistoryWindow : Window
         _onActivate = onActivate;
 
         InitializeComponent();
+
+        // Same suppression as the overlay: these windows are transparent too.
+        TransparentWindowChrome.Apply(this);
 
         TitleBar.MouseLeftButtonDown += (_, e) =>
         {

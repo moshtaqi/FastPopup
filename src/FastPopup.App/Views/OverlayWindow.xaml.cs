@@ -52,9 +52,9 @@ public partial class OverlayWindow : Window
         var style = GetWindowLongPtr(handle, GWL_EXSTYLE);
         SetWindowLongPtr(handle, GWL_EXSTYLE, style | WS_EX_TOOLWINDOW);
 
-        // Ask the compositor for rounded corners so the shape matches Windows 11 conventions.
-        var preference = DWMWCP_ROUND;
-        DwmSetWindowAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
+        // The card draws its own rounded border; the system frame would land on the window edge,
+        // outside the shadow margin, and show up as a second border around the popup.
+        TransparentWindowChrome.Suppress(handle);
     }
 
     // ------------------------------------------------------------------ showing

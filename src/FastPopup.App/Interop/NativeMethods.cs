@@ -259,7 +259,13 @@ internal static class NativeMethods
     // -------------------------------------------------------------------- dwmapi
 
     internal const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+    internal const int DWMWA_BORDER_COLOR = 34;
+
+    internal const int DWMWCP_DONOTROUND = 1;
     internal const int DWMWCP_ROUND = 2;
+
+    /// <summary>DWMWA_COLOR_NONE. Tells the compositor to draw no border at all.</summary>
+    internal const int DWMWA_COLOR_NONE = unchecked((int)0xFFFFFFFE);
 
     [DllImport("dwmapi.dll")]
     internal static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);

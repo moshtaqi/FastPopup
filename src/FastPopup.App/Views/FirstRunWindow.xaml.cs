@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using FastPopup.App.Interop;
 
 namespace FastPopup.App.Views;
 
@@ -17,6 +18,9 @@ public partial class FirstRunWindow : Window
         _onCompleted = onCompleted;
 
         InitializeComponent();
+
+        // Same suppression as the overlay: these windows are transparent too.
+        TransparentWindowChrome.Apply(this);
 
         ShortcutRun.Text = $" {shortcut.Replace("+", " + ")} ";
 

@@ -51,6 +51,9 @@ public partial class SettingsWindow : Window
 
         InitializeComponent();
 
+        // Same suppression as the overlay: these windows are transparent too.
+        TransparentWindowChrome.Apply(this);
+
         TitleBar.MouseLeftButtonDown += (_, e) =>
         {
             if (e.ButtonState == MouseButtonState.Pressed) DragMove();
