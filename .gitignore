@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+dist/
+installer/Output/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Local test scratch
+.testdata/
+
+# Logs and databases produced by a local run
+*.log
+*.db
+*.db-wal
+*.db-shm

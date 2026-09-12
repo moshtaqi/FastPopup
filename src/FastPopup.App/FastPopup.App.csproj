@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>FastPopup.App</RootNamespace>
+    <AssemblyName>FastPopup</AssemblyName>
+
+    <!-- Per-monitor DPI v2 is declared in the manifest; WPF then scales the overlay correctly
+         when it opens on a display with a different scale factor. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\fastpopup.ico</ApplicationIcon>
+
+    <Product>FastPopup</Product>
+    <AssemblyTitle>FastPopup</AssemblyTitle>
+    <Company>FastPopup</Company>
+    <Description>System-wide English to Persian popup dictionary</Description>
+    <Copyright>FastPopup contributors</Copyright>
+    <Version>0.1.0</Version>
+
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FastPopup.Core\FastPopup.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\fastpopup.ico" />
+  </ItemGroup>
+
+</Project>

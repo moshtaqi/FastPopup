@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FastPopup.App/FastPopup.App.csproj" />
+    <Project Path="src/FastPopup.Core/FastPopup.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FastPopup.Core.Tests/FastPopup.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Near-black with a trace of blue, so the overlay reads as a surface rather than a hole. -->
+    <SolidColorBrush x:Key="Brush.Surface"        Color="#17171B" />
+    <SolidColorBrush x:Key="Brush.SurfaceRaised"  Color="#1F1F26" />
+    <SolidColorBrush x:Key="Brush.SurfaceSunken"  Color="#121216" />
+    <SolidColorBrush x:Key="Brush.Border"         Color="#2F2F3A" />
+    <SolidColorBrush x:Key="Brush.BorderSubtle"   Color="#26262F" />
+
+    <SolidColorBrush x:Key="Brush.Text"           Color="#F3F3F7" />
+    <SolidColorBrush x:Key="Brush.TextSecondary"  Color="#9A9AA9" />
+    <SolidColorBrush x:Key="Brush.TextMuted"      Color="#6B6B7A" />
+
+    <!-- Persian glosses sit a step brighter than the English metadata around them. -->
+    <SolidColorBrush x:Key="Brush.Meaning"        Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="Brush.Accent"         Color="#8B8BF7" />
+    <SolidColorBrush x:Key="Brush.AccentSoft"     Color="#26264A" />
+    <SolidColorBrush x:Key="Brush.Danger"         Color="#F87171" />
+    <SolidColorBrush x:Key="Brush.Hover"          Color="#2A2A33" />
+    <SolidColorBrush x:Key="Brush.Selection"      Color="#3B3B6B" />
+
+    <Color x:Key="Color.Shadow">#000000</Color>
+    <system:Double xmlns:system="clr-namespace:System;assembly=System.Runtime" x:Key="Shadow.Opacity">0.55</system:Double>
+
+</ResourceDictionary>

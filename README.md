@@ -1,0 +1,184 @@
+# FastPopup
+
+A system-wide English to Persian popup dictionary for Windows.
+
+Select an English word in any application, press `Alt+D`, and its Persian meaning appears beside
+your cursor. No browser tab, no window switching.
+
+```
+SELECT WORD  →  Alt+D  →  PERSIAN MEANING
+```
+
+FastPopup runs in the notification area and stays out of the way until you need it.
+
+![The FastPopup overlay showing the Persian meanings of "inconclusive"](docs/screenshots/overlay.png)
+
+---
+
+## Requirements
+
+- Windows 10 or 11, x64
+- No administrator rights, and none are requested
+
+To build it yourself you also need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+End users need neither the SDK nor .NET installed: the release build is self-contained.
+
+---
+
+## Install
+
+Run `FastPopup-Setup.exe` from the release. It installs to your user profile, adds a Start Menu
+entry and registers a normal uninstall entry. Settings and saved words survive an update.
+
+Or run the portable build: unzip and start `FastPopup.exe`.
+
+---
+
+## Using it
+
+| Action | Shortcut |
+|---|---|
+| Look up the selected word | `Alt+D` |
+| Close the popup | `Esc` |
+| Search what you typed | `Enter` |
+| Focus the search box | `Ctrl+L` |
+| Copy the Persian meanings | `Ctrl+C` |
+| Save the word | `Ctrl+S` |
+| Play pronunciation | `Ctrl+P` |
+| Open on Fastdic | `Ctrl+O` |
+| Previous, next lookup | `Alt+Up`, `Alt+Down` |
+
+Pressing `Alt+D` with nothing selected opens the popup with the search box focused, so you can
+just type. With a word already captured, start typing to replace it.
+
+Left-click the tray icon to search. Right-click it for history, settings and quit. Closing the
+popup does not quit the app; only tray **Quit** does.
+
+### Changing the shortcut
+
+Settings, then click the shortcut box and press the combination you want. It rebinds immediately.
+If another application already holds that combination, FastPopup says so and keeps the old one
+rather than leaving you without a working shortcut.
+
+---
+
+## How it captures text
+
+Two strategies, tried in order.
+
+1. **UI Automation** reads the selection directly from the focused control. Nothing is copied and
+   your clipboard is never touched. This works in Chrome, Edge, Firefox, Notepad, Word, VS Code
+   and most standard controls, and usually answers in under 50 ms.
+2. **Simulated copy** sends `Ctrl+C` and watches the clipboard sequence number. This is the
+   compatibility path for applications that expose nothing to UI Automation.
+
+When the second path runs, your clipboard is snapshotted across every format it can preserve and
+put back afterwards. If another program writes to the clipboard in the meantime, that newer
+content is left alone rather than being overwritten with the snapshot.
+
+You can force one strategy in Settings if you prefer.
+
+---
+
+## Known limitations
+
+- **Applications running as administrator.** Windows blocks a normal-privilege app from reading
+  their selection or sending them keystrokes. FastPopup deliberately does not run elevated, so
+  capture will not work there. Type the word into the popup instead.
+- **Canvas-drawn and custom controls.** Some applications draw their own text with no accessibility
+  surface and no copy support. Nothing can read a selection there.
+- **Password fields.** Never captured, by design.
+- **Images and scanned PDFs.** There is no OCR. Text has to be selectable.
+- **Phrases.** Fastdic answers best for single words. Longer phrases may return no dictionary
+  entry, and FastPopup says so rather than silently routing you to a paid translation service.
+- **Sentence audio.** Only word pronunciation is played, not the example sentences.
+
+---
+
+## Privacy
+
+FastPopup sends the word or phrase you search to Fastdic, and nothing else. Not the surrounding
+document, not the application you were in, not your clipboard, not screenshots.
+
+Search history is stored locally on this computer when history is enabled, and holds only the
+queries themselves. Nothing is synced anywhere. There is no analytics, no telemetry, no account,
+no keylogging and no clipboard monitoring. The only key the app listens for is the shortcut you
+registered.
+
+Clear history and cache any time from Settings, then Data.
+
+Data locations:
+
+```
+%APPDATA%\FastPopup\settings.json          settings
+%LOCALAPPDATA%\FastPopup\fastpopup.db      cache, history, saved words
+%LOCALAPPDATA%\FastPopup\logs\             logs, kept for 7 days
+```
+
+---
+
+## Development
+
+```bash
+dotnet restore
+dotnet build
+dotnet run --project src/FastPopup.App
+```
+
+Run the tests:
+
+```bash
+dotnet test
+```
+
+Run against canned data, without touching the network:
+
+```bash
+dotnet run --project src/FastPopup.App -- --mock
+```
+
+Verbose logging, which is the only mode that records query text:
+
+```bash
+dotnet run --project src/FastPopup.App -- --debug
+```
+
+Build a release:
+
+```bash
+dotnet publish src/FastPopup.App -c Release -r win-x64 --self-contained true -o dist/FastPopup
+```
+
+Build the installer, which requires [Inno Setup](https://jrsoftware.org/isdl.php):
+
+```bash
+iscc installer/FastPopup.iss
+```
+
+### Layout
+
+```
+src/FastPopup.Core/     Provider, parsing, cache, history, settings. No UI, no Windows API
+src/FastPopup.App/      WPF overlay, tray, hotkey, selection capture, Win32 interop
+tests/                  Unit and integration tests
+fixtures/fastdic/       Real captured pages, used by the parser tests offline
+docs/                   Architecture and the Fastdic integration research record
+```
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together, and
+[docs/FASTDic_INTEGRATION.md](docs/FASTDic_INTEGRATION.md) for exactly how Fastdic is read and why.
+
+---
+
+## Attribution
+
+Dictionary content comes from [Fastdic](https://fastdic.com/) and is shown with the label
+`Source: Fastdic`.
+
+FastPopup is an independent utility and is not affiliated with Fastdic. It ships none of Fastdic's
+branding, bundles no credentials, and bypasses no access control. Only ordinary free word lookup
+is used.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,118 @@
+<Window x:Class="FastPopup.App.Views.HistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FastPopup History"
+        Width="400"
+        Height="500"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True"
+        FontFamily="{DynamicResource Font.Ui}">
+
+    <Border Margin="10"
+            Background="{DynamicResource Brush.Surface}"
+            BorderBrush="{DynamicResource Brush.Border}"
+            BorderThickness="1"
+            CornerRadius="14">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="0.4" Color="#000000" />
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid x:Name="TitleBar" Grid.Row="0" Background="Transparent" Margin="18,14,10,12">
+                <TextBlock Text="History" Style="{StaticResource Text.Headword}" FontSize="17" />
+                <Button Style="{StaticResource Button.Icon}"
+                        HorizontalAlignment="Right"
+                        Click="OnClose"
+                        Content="&#xE711;"
+                        FontFamily="Segoe MDL2 Assets"
+                        FontSize="11"
+                        AutomationProperties.Name="Close" />
+            </Grid>
+
+            <Border Grid.Row="1" Height="1" Background="{DynamicResource Brush.BorderSubtle}" />
+
+            <ListBox x:Name="Items"
+                     Grid.Row="2"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Margin="8,8,8,0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     MouseDoubleClick="OnItemActivated"
+                     KeyDown="OnItemKeyDown">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="10,8" />
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Chrome"
+                                            Background="Transparent"
+                                            CornerRadius="8"
+                                            Padding="{TemplateBinding Padding}"
+                                            Margin="0,1">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Hover}" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <TextBlock Text="{Binding Query}" Style="{StaticResource Text.Base}" FontSize="13" />
+                            <TextBlock Text="{Binding When}"
+                                       Style="{StaticResource Text.Muted}"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock x:Name="EmptyNote"
+                       Grid.Row="2"
+                       Text="No lookups yet."
+                       Style="{StaticResource Text.Muted}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Visibility="Collapsed" />
+
+            <Border Grid.Row="3"
+                    Background="{DynamicResource Brush.SurfaceSunken}"
+                    BorderBrush="{DynamicResource Brush.BorderSubtle}"
+                    BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,13,13"
+                    Padding="12,9">
+                <Grid>
+                    <TextBlock x:Name="CountNote" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" />
+                    <Button Content="Clear history"
+                            Style="{StaticResource Button.Pill}"
+                            HorizontalAlignment="Right"
+                            Click="OnClear" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

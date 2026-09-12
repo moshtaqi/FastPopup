@@ -1,0 +1,199 @@
+<Window x:Class="FastPopup.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FastPopup Settings"
+        Width="470"
+        Height="640"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True"
+        FontFamily="{DynamicResource Font.Ui}">
+
+    <Border Margin="10"
+            Background="{DynamicResource Brush.Surface}"
+            BorderBrush="{DynamicResource Brush.Border}"
+            BorderThickness="1"
+            CornerRadius="14">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="0.4" Color="#000000" />
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid x:Name="TitleBar" Grid.Row="0" Background="Transparent" Margin="18,14,10,12">
+                <TextBlock Text="Settings" Style="{StaticResource Text.Headword}" FontSize="17" />
+                <Button Style="{StaticResource Button.Icon}"
+                        HorizontalAlignment="Right"
+                        Click="OnClose"
+                        Content="&#xE711;"
+                        FontFamily="Segoe MDL2 Assets"
+                        FontSize="11"
+                        AutomationProperties.Name="Close" />
+            </Grid>
+
+            <Border Grid.Row="1" Height="1" Background="{DynamicResource Brush.BorderSubtle}" />
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="18,16,14,18">
+                <StackPanel>
+
+                    <!-- General ============================================================= -->
+                    <TextBlock Text="GENERAL" Style="{StaticResource Settings.SectionTitle}" />
+                    <Border Style="{StaticResource Settings.Card}">
+                        <StackPanel>
+                            <TextBlock Text="Global shortcut" Style="{StaticResource Text.Base}" FontSize="12.5" Margin="0,0,0,7" />
+
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0"
+                                        x:Name="ShortcutBox"
+                                        Background="{DynamicResource Brush.SurfaceSunken}"
+                                        BorderBrush="{DynamicResource Brush.Border}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="12,8"
+                                        Focusable="True"
+                                        KeyboardNavigation.IsTabStop="True"
+                                        PreviewKeyDown="OnShortcutKeyDown"
+                                        GotKeyboardFocus="OnShortcutFocus"
+                                        LostKeyboardFocus="OnShortcutBlur"
+                                        Cursor="Hand"
+                                        MouseLeftButtonDown="OnShortcutClick">
+                                    <TextBlock x:Name="ShortcutText"
+                                               Text="Alt + D"
+                                               Style="{StaticResource Text.Base}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold" />
+                                </Border>
+
+                                <Button Grid.Column="1"
+                                        Content="Reset"
+                                        Style="{StaticResource Button.Pill}"
+                                        Margin="8,0,0,0"
+                                        Click="OnResetShortcut" />
+                            </Grid>
+
+                            <TextBlock x:Name="ShortcutStatus"
+                                       Style="{StaticResource Text.Muted}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,4,0,12"
+                                       Text="Click the box, then press the combination you want." />
+
+                            <CheckBox x:Name="StartWithWindows"
+                                      Style="{StaticResource Check.Setting}"
+                                      Content="Start FastPopup when Windows starts"
+                                      Margin="0,0,0,13"
+                                      Click="OnStartWithWindowsChanged" />
+
+                            <CheckBox x:Name="CloseOnBlur"
+                                      Style="{StaticResource Check.Setting}"
+                                      Content="Close the popup when it loses focus"
+                                      Margin="0,0,0,14"
+                                      Click="OnSettingToggled" />
+
+                            <TextBlock Text="Theme" Style="{StaticResource Text.Secondary}" Margin="0,0,0,7" />
+                            <Border Style="{StaticResource Segment.Group}" Margin="0,0,0,14">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="ThemeSystem" Style="{StaticResource Radio.Segment}" Content="System" GroupName="Theme" Click="OnThemeChanged" />
+                                    <RadioButton x:Name="ThemeLight" Style="{StaticResource Radio.Segment}" Content="Light" GroupName="Theme" Click="OnThemeChanged" />
+                                    <RadioButton x:Name="ThemeDark" Style="{StaticResource Radio.Segment}" Content="Dark" GroupName="Theme" Click="OnThemeChanged" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Where the popup appears" Style="{StaticResource Text.Secondary}" Margin="0,0,0,7" />
+                            <Border Style="{StaticResource Segment.Group}">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="PlaceCursor" Style="{StaticResource Radio.Segment}" Content="Near cursor" GroupName="Place" Click="OnSettingToggled" />
+                                    <RadioButton x:Name="PlaceCenter" Style="{StaticResource Radio.Segment}" Content="Centre" GroupName="Place" Click="OnSettingToggled" />
+                                    <RadioButton x:Name="PlaceLast" Style="{StaticResource Radio.Segment}" Content="Last position" GroupName="Place" Click="OnSettingToggled" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Lookup ============================================================== -->
+                    <TextBlock Text="LOOKUP" Style="{StaticResource Settings.SectionTitle}" />
+                    <Border Style="{StaticResource Settings.Card}">
+                        <StackPanel>
+                            <TextBlock Text="How selected text is captured" Style="{StaticResource Text.Secondary}" Margin="0,0,0,7" />
+                            <Border Style="{StaticResource Segment.Group}" Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="CaptureAuto" Style="{StaticResource Radio.Segment}" Content="Automatic" GroupName="Capture" Click="OnSettingToggled" />
+                                    <RadioButton x:Name="CaptureUia" Style="{StaticResource Radio.Segment}" Content="Accessibility only" GroupName="Capture" Click="OnSettingToggled" />
+                                    <RadioButton x:Name="CaptureClipboard" Style="{StaticResource Radio.Segment}" Content="Copy only" GroupName="Capture" Click="OnSettingToggled" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,14"
+                                       Text="Automatic reads the selection without touching your clipboard where the application supports it, and simulates a copy everywhere else." />
+
+                            <TextBlock Text="Preferred pronunciation" Style="{StaticResource Text.Secondary}" Margin="0,0,0,7" />
+                            <Border Style="{StaticResource Segment.Group}" Margin="0,0,0,15">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="AudioUs" Style="{StaticResource Radio.Segment}" Content="US" GroupName="Audio" Click="OnSettingToggled" />
+                                    <RadioButton x:Name="AudioUk" Style="{StaticResource Radio.Segment}" Content="UK" GroupName="Audio" Click="OnSettingToggled" />
+                                </StackPanel>
+                            </Border>
+
+                            <CheckBox x:Name="HistoryEnabled" Style="{StaticResource Check.Setting}" Content="Save lookup history on this computer" Margin="0,0,0,12" Click="OnSettingToggled" />
+                            <CheckBox x:Name="CacheEnabled" Style="{StaticResource Check.Setting}" Content="Cache results for offline use" Margin="0,0,0,12" Click="OnSettingToggled" />
+                            <CheckBox x:Name="ShowPartsOfSpeech" Style="{StaticResource Check.Setting}" Content="Show parts of speech" Margin="0,0,0,12" Click="OnSettingToggled" />
+                            <CheckBox x:Name="ShowPhonetics" Style="{StaticResource Check.Setting}" Content="Show phonetics and pronunciation" Margin="0,0,0,12" Click="OnSettingToggled" />
+                            <CheckBox x:Name="ShowExamples" Style="{StaticResource Check.Setting}" Content="Show example sentences" Margin="0,0,0,12" Click="OnSettingToggled" />
+                            <CheckBox x:Name="ShowSynonyms" Style="{StaticResource Check.Setting}" Content="Show synonyms" Click="OnSettingToggled" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Data ================================================================ -->
+                    <TextBlock Text="DATA" Style="{StaticResource Settings.SectionTitle}" />
+                    <Border Style="{StaticResource Settings.Card}">
+                        <StackPanel>
+                            <TextBlock x:Name="DataSummary" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                            <WrapPanel>
+                                <Button Content="Clear history" Style="{StaticResource Button.Pill}" Margin="0,0,7,7" Click="OnClearHistory" />
+                                <Button Content="Clear cache" Style="{StaticResource Button.Pill}" Margin="0,0,7,7" Click="OnClearCache" />
+                                <Button Content="Export saved words" Style="{StaticResource Button.Pill}" Margin="0,0,7,7" Click="OnExportSaved" />
+                                <Button Content="Open data folder" Style="{StaticResource Button.Pill}" Margin="0,0,7,7" Click="OnOpenDataFolder" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- About =============================================================== -->
+                    <TextBlock Text="ABOUT" Style="{StaticResource Settings.SectionTitle}" />
+                    <Border Style="{StaticResource Settings.Card}" Margin="0,0,0,4">
+                        <StackPanel>
+                            <TextBlock x:Name="VersionText" Style="{StaticResource Text.Base}" FontSize="12.5" Margin="0,0,0,6" />
+                            <TextBlock Text="Dictionary source: Fastdic" Style="{StaticResource Text.Secondary}" Margin="0,0,0,12" />
+
+                            <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,12">
+                                FastPopup sends the word or phrase you search to Fastdic. Search history is stored
+                                locally on this computer when history is enabled, and nothing is synced anywhere.
+                            </TextBlock>
+
+                            <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,13">
+                                FastPopup is an independent utility and is not affiliated with Fastdic.
+                            </TextBlock>
+
+                            <WrapPanel>
+                                <Button Content="Open Fastdic" Style="{StaticResource Button.Pill}" Margin="0,0,7,0" Click="OnOpenFastdic" />
+                                <Button Content="Open log folder" Style="{StaticResource Button.Pill}" Click="OnOpenLogs" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</Window>

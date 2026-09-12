@@ -1,0 +1,52 @@
+# FastPopup 0.1.0
+
+First release. A system-wide English to Persian popup dictionary for Windows.
+
+## What works
+
+- **Global shortcut**, `Alt+D` by default, rebindable from Settings without restarting. A clash
+  with another application is reported rather than silently failing.
+- **Selection capture** from any application, tried as UI Automation first and a simulated copy
+  second. Measured at 25 to 50 ms through UI Automation in Chrome, with the clipboard untouched.
+- **Clipboard preservation** across every format that can be round-tripped, gated on the clipboard
+  sequence number so newer content is never overwritten.
+- **Overlay** near the cursor, borderless, always on top, out of the taskbar and Alt+Tab, aware of
+  per-monitor DPI and of the work area. Visible 57 ms after the shortcut.
+- **Fastdic lookup** through ordinary public word pages, with parts of speech kept separate,
+  phonetics, US and UK pronunciation audio, CEFR bands, inflected forms, example sentences with
+  translations, and synonyms.
+- **Persian rendering** verified against the specification's own test strings, including every
+  zero-width non-joiner case.
+- Copy, save, open on Fastdic, and full keyboard navigation.
+- SQLite cache and local history, a stale-cache fallback when Fastdic is unreachable, and an
+  offline state that explains itself.
+- Tray menu, settings, first-run window, light, dark and system themes.
+- Per-user installer that needs no administrator rights.
+
+## Measurements
+
+| | |
+|---|---|
+| Shortcut to overlay visible | 57 ms |
+| Selection capture, UI Automation | 25 to 50 ms |
+| Installer size | 44.5 MB |
+| Private memory, idle | 64 MB |
+| Tests | 73, all passing offline |
+
+## Known limitations
+
+- Capture does not work in applications running as administrator. FastPopup deliberately does not
+  run elevated.
+- Applications that draw their own text with no accessibility surface and no copy support cannot
+  be read.
+- No OCR, so text has to be selectable.
+- Longer phrases may return no dictionary entry. The app says so rather than routing to a paid
+  translation service.
+- Example sentence audio is parsed but not played; only word pronunciation is.
+- Windows only. The presentation layer would need rewriting for macOS or Linux.
+
+## Not included
+
+Favourites are stored and exportable, but the TOEFL study mode, spaced repetition, Anki export,
+OCR capture and contextual sentence capture described in the specification are deliberately left
+for later, as it asks.
