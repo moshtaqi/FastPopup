@@ -196,7 +196,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together, and
 ## Attribution
 
 Dictionary content comes from [Fastdic](https://fastdic.com/) and is shown with the label
-`Source: Fastdic`.
+`Source: Fastdic`. It remains the property of its owners and is not covered by the licence below.
 
 FastPopup is an independent utility and is not affiliated with Fastdic. It ships none of Fastdic's
 branding, bundles no credentials, and bypasses no access control. Only ordinary free word lookup
