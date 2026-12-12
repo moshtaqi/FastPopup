@@ -29,11 +29,12 @@ End users need neither the SDK nor .NET installed: the release build is self-con
 
 ## Install
 
-There is no ready-made download yet, so for now you [build it](#development). The installer puts the
-app in your user profile, adds a Start Menu entry and registers a normal uninstall entry. Settings and
+Download `FastPopup-Setup` from the [latest release](https://github.com/moshtaqi/FastPopup/releases/latest)
+and run it, or [build it yourself](#development). The installer puts the app in your user profile, adds a Start Menu entry and registers a normal uninstall entry. Settings and
 saved words survive an update.
 
-The installer is not code-signed, so Windows SmartScreen will warn about it.
+The installer is not code-signed, so Windows SmartScreen will warn about it. Choose **More info**, then
+**Run anyway**.
 
 ---
 
@@ -169,7 +170,7 @@ dotnet run --project src/FastPopup.App -- --debug
 Build a release:
 
 ```bash
-dotnet publish src/FastPopup.App -c Release -r win-x64 --self-contained true -o dist/FastPopup
+dotnet publish src/FastPopup.App -c Release -r win-x64 --self-contained true -p:DebugType=none -o dist/FastPopup
 ```
 
 Build the installer, which requires [Inno Setup](https://jrsoftware.org/isdl.php):
