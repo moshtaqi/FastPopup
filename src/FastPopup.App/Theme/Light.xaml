@@ -2,24 +2,20 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <SolidColorBrush x:Key="Brush.Surface"        Color="#FFFFFF" />
-    <SolidColorBrush x:Key="Brush.SurfaceRaised"  Color="#F7F7FA" />
-    <SolidColorBrush x:Key="Brush.SurfaceSunken"  Color="#F1F1F5" />
-    <SolidColorBrush x:Key="Brush.Border"         Color="#E1E1E9" />
-    <SolidColorBrush x:Key="Brush.BorderSubtle"   Color="#ECECF1" />
+    <SolidColorBrush x:Key="Brush.SurfaceRaised"  Color="#F7F7F7" />
+    <SolidColorBrush x:Key="Brush.SurfaceSunken"  Color="#EFEFF0" />
+    <SolidColorBrush x:Key="Brush.Border"         Color="#CFCFD1" />
+    <SolidColorBrush x:Key="Brush.BorderSubtle"   Color="#E5E5E6" />
 
-    <SolidColorBrush x:Key="Brush.Text"           Color="#16161B" />
-    <SolidColorBrush x:Key="Brush.TextSecondary"  Color="#61616E" />
-    <SolidColorBrush x:Key="Brush.TextMuted"      Color="#676774" />
+    <SolidColorBrush x:Key="Brush.Text"           Color="#000000" />
+    <SolidColorBrush x:Key="Brush.TextSecondary"  Color="#515154" />
+    <SolidColorBrush x:Key="Brush.TextMuted"      Color="#66666A" />
+    <SolidColorBrush x:Key="Brush.Meaning"        Color="#000000" />
 
-    <SolidColorBrush x:Key="Brush.Meaning"        Color="#0E0E13" />
-
-    <SolidColorBrush x:Key="Brush.Accent"         Color="#5A5AD6" />
-    <SolidColorBrush x:Key="Brush.AccentSoft"     Color="#EDEDFC" />
-    <SolidColorBrush x:Key="Brush.Danger"         Color="#DC2626" />
-    <SolidColorBrush x:Key="Brush.Hover"          Color="#F0F0F5" />
-    <SolidColorBrush x:Key="Brush.Selection"      Color="#D8D8F8" />
-
-    <Color x:Key="Color.Shadow">#3A3A55</Color>
-    <system:Double xmlns:system="clr-namespace:System;assembly=System.Runtime" x:Key="Shadow.Opacity">0.22</system:Double>
-
+    <SolidColorBrush x:Key="Brush.Accent"         Color="#000000" />
+    <SolidColorBrush x:Key="Brush.OnAccent"       Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.AccentSoft"     Color="#E5E5E6" />
+    <SolidColorBrush x:Key="Brush.Danger"         Color="#C81E1E" />
+    <SolidColorBrush x:Key="Brush.Hover"          Color="#EBEBEC" />
+    <SolidColorBrush x:Key="Brush.Selection"      Color="#8E8E93" />
 </ResourceDictionary>

@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using FastPopup.App.Interop;
 using FastPopup.App.ViewModels;
@@ -17,6 +19,9 @@ public enum HistoryStep { Older, Newer }
 /// The popup itself. Borderless, always on top, absent from the taskbar and from Alt+Tab, and
 /// positioned by <see cref="OverlayPositioner"/> rather than by WPF so that multi-monitor and
 /// mixed-DPI desktops behave.
+///
+/// The window never changes size. A black shape inside it grows from a closed notch, showing only
+/// the word, to the open panel, and everything outside the shape is transparent to the mouse.
 /// </summary>
 public partial class OverlayWindow : Window
 {
@@ -24,6 +29,26 @@ public partial class OverlayWindow : Window
     private readonly Func<AppSettings> _settings;
     private Storyboard? _spinner;
     private bool _closingForReal;
+
+    // Shape and motion. Width and height spring separately, which gives the opening its elastic feel.
+    private const double NotchHeight = 36;
+    private const double NotchMinWidth = 200;
+    private const double CardInset = 34;
+    private const double Shoulder = 12;
+
+    private readonly Spring _width = new() { Precision = 0.25 };
+    private readonly Spring _height = new() { Precision = 0.25 };
+    private readonly Spring _corner = new() { Precision = 0.25 };
+
+    /// <summary>0 shows the closed notch's contents, 1 the open panel's.</summary>
+    private readonly Spring _reveal = new();
+
+    private object? _shownEntry;
+    private bool _open;
+    private bool _closing;
+    private bool _animating;
+    private TimeSpan _lastFrame;
+    private nint _previousForeground;
 
     public OverlayWindow(OverlayViewModel viewModel, Func<AppSettings> settings)
     {
@@ -33,13 +58,14 @@ public partial class OverlayWindow : Window
         InitializeComponent();
         DataContext = viewModel;
 
-        viewModel.ContentChanged += (_, _) => Dispatcher.BeginInvoke(Reposition, System.Windows.Threading.DispatcherPriority.Loaded);
+        viewModel.ContentChanged += (_, _) => OnContentChanged();
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
         viewModel.CloseRequested += (_, _) => HideOverlay();
 
         Deactivated += OnDeactivated;
         PreviewKeyDown += OnPreviewKeyDown;
-        SizeChanged += (_, _) => Reposition();
+        DpiChanged += (_, _) => Dispatcher.BeginInvoke(Reposition);
+        Surface.ContentHeightChanged += (_, _) => Dispatcher.BeginInvoke(Retarget);
     }
 
     /// <summary>Raised for Alt+Up and Alt+Down so the app can walk the lookup history.</summary>
@@ -75,15 +101,184 @@ public partial class OverlayWindow : Window
         var settings = _settings();
         OverlayPositioner.CaptureAnchor(settings.OverlayPosition, settings.LastOverlayX, settings.LastOverlayY);
 
+        var foreground = GetForegroundWindow();
+        if (foreground != new WindowInteropHelper(this).Handle) _previousForeground = foreground;
+
         SetNoActivate(true);
+
+        _closing = false;
+        _open = false;
+        CompactWord.Text = string.Empty;
+        Surface.IsHitTestVisible = true;
+
+        // Detached from the screen edge, the card needs room above it for its shadow.
+        Surface.TopInset = Shadow.TopInset = IsNotch ? 0 : CardInset;
+        Surface.InvalidateArrange();
 
         if (!IsVisible)
         {
+            _width.Snap(NotchMinWidth * 0.8);
+            _height.Snap(0);
+            _corner.Snap(10);
+            _reveal.Snap(0);
+            ApplyShape();
+
             ShowActivated = false;
             Show();
         }
 
         Reposition();
+        Body.MaxHeight = Math.Clamp(OverlayPositioner.AvailableHeight(this) - 210, 160, 430);
+        Retarget();
+    }
+
+    /// <summary>Builds the window once, unseen, so the first real opening is as quick as the rest.</summary>
+    public void Prepare()
+    {
+        ShowPassive();
+        StopFrames();
+        Hide();
+    }
+
+    private bool IsNotch => _settings().OverlayPosition == OverlayPlacement.Notch;
+
+    // ------------------------------------------------------------------- motion
+
+    /// <summary>Opens the panel once there is something to show. It then stays open until dismissed.</summary>
+    private void OnContentChanged()
+    {
+        if (!_open && _viewModel.State is not (OverlayState.Capturing or OverlayState.Loading))
+            _open = true;
+
+        // Every new word starts at its first meaning.
+        if (!ReferenceEquals(_shownEntry, _viewModel.CurrentEntry))
+        {
+            _shownEntry = _viewModel.CurrentEntry;
+            Body.ScrollToTop();
+        }
+
+        CompactWord.Text = _viewModel.Query?.Trim() ?? string.Empty;
+        Dispatcher.BeginInvoke(Retarget, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Points the springs at the size the current state needs.</summary>
+    private void Retarget()
+    {
+        if (!IsVisible) return;
+
+        Compact.MinWidth = 0;
+
+        if (_closing)
+        {
+            // Shrinks to the closed notch while sliding back into the screen edge.
+            _width.Target = NotchMinWidth * 0.8;
+            _height.Target = IsNotch ? 0 : NotchHeight * 0.5;
+            _corner.Target = 10;
+            _reveal.Target = 0;
+        }
+        else if (_open)
+        {
+            _width.Target = Surface.ExpandedWidth;
+            _height.Target = Surface.ContentHeight;
+            _corner.Target = 30;
+            _reveal.Target = 1;
+        }
+        else
+        {
+            Compact.Measure(new Size(double.PositiveInfinity, NotchHeight));
+            _width.Target = Math.Clamp(Compact.DesiredSize.Width, NotchMinWidth, Surface.ExpandedWidth);
+            _height.Target = NotchHeight;
+            _corner.Target = IsNotch ? 12 : 18;
+            _reveal.Target = 0;
+            Compact.MinWidth = _width.Target;
+        }
+
+        // Opening overshoots a little. Closing is quicker and does not bounce.
+        foreach (var spring in (Spring[])[_width, _height, _corner])
+        {
+            spring.Response = _closing ? 0.3 : 0.42;
+            spring.Damping = _closing ? 1 : 0.78;
+        }
+
+        _reveal.Response = _closing ? 0.16 : 0.34;
+
+        // A card beside the cursor may have to move as it grows, to stay on screen.
+        if (!IsNotch && !_closing) Reposition();
+
+        // Windows' "Animation effects" setting is off.
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            foreach (var spring in (Spring[])[_width, _height, _corner, _reveal]) spring.Snap(spring.Target);
+            ApplyShape();
+            FinishIfClosed();
+            return;
+        }
+
+        if (_animating) return;
+        _animating = true;
+        _lastFrame = TimeSpan.Zero;
+        CompositionTarget.Rendering += OnFrame;
+    }
+
+    private void OnFrame(object? sender, EventArgs e)
+    {
+        var now = ((RenderingEventArgs)e).RenderingTime;
+        if (now == _lastFrame) return; // WPF can raise this twice for one frame.
+
+        var elapsed = _lastFrame == TimeSpan.Zero ? 1.0 / 60 : (now - _lastFrame).TotalSeconds;
+        _lastFrame = now;
+
+        foreach (var spring in (Spring[])[_width, _height, _corner, _reveal]) spring.Step(elapsed);
+        ApplyShape();
+
+        if (_width.Settled && _height.Settled && _corner.Settled && _reveal.Settled)
+        {
+            StopFrames();
+            FinishIfClosed();
+        }
+    }
+
+    private void StopFrames()
+    {
+        if (!_animating) return;
+        _animating = false;
+        CompositionTarget.Rendering -= OnFrame;
+    }
+
+    private void ApplyShape()
+    {
+        var notch = IsNotch;
+
+        // The shoulders melt away with the last few pixels, so nothing pops at the screen edge.
+        var shoulder = Math.Min(Shoulder, Math.Max(0, _height.Value) * 0.5);
+        Surface.SetShape(_width.Value, _height.Value, shoulder, _corner.Value, notch);
+        Shadow.SetShape(_width.Value, _height.Value, shoulder, _corner.Value, notch);
+        Shadow.Opacity = Math.Clamp(_height.Value / 120, 0, 1);
+
+        var reveal = Math.Clamp(_reveal.Value, 0, 1);
+        Compact.Opacity = _closing ? 0 : Math.Clamp(1 - reveal * 3, 0, 1);
+        Full.Opacity = Math.Clamp((reveal - 0.25) / 0.75, 0, 1);
+
+        var scale = (ScaleTransform)Full.RenderTransform;
+        scale.ScaleX = scale.ScaleY = 0.94 + 0.06 * reveal;
+
+        // A card has no edge to slide into, so it fades instead.
+        Surface.Opacity = !notch && _closing ? Math.Clamp((_height.Value - NotchHeight * 0.5) / NotchHeight, 0, 1) : 1;
+    }
+
+    /// <summary>Fades the last line out while there is more to scroll to.</summary>
+    private void OnBodyScrolled(object sender, ScrollChangedEventArgs e) =>
+        BodyFade.Opacity = Math.Clamp((Body.ScrollableHeight - Body.VerticalOffset) / 28, 0, 1);
+
+    private void FinishIfClosed()
+    {
+        if (!_closing) return;
+
+        _closing = false;
+        StopFrames();
+        StopSpinner();
+        Hide();
+        OverlayPositioner.ClearAnchor();
     }
 
     /// <summary>
@@ -93,6 +288,11 @@ public partial class OverlayWindow : Window
     {
         if (seedQuery is not null)
             _viewModel.SetQuerySilently(seedQuery);
+
+        // Opened for typing, there is nothing to wait for.
+        if (string.IsNullOrEmpty(seedQuery)) _open = true;
+        CompactWord.Text = seedQuery ?? string.Empty;
+        Retarget();
 
         SetNoActivate(false);
         ForceForeground();
@@ -115,19 +315,30 @@ public partial class OverlayWindow : Window
 
     public void HideOverlay()
     {
-        if (!IsVisible) return;
+        if (!IsVisible || _closing) return;
 
-        if (_settings().OverlayPosition == OverlayPlacement.LastPosition)
-            PositionRemembered?.Invoke(this, OverlayPositioner.CurrentPosition(this) ?? default);
+        if (_settings().OverlayPosition == OverlayPlacement.LastPosition && OverlayPositioner.CurrentPosition() is { } position)
+            PositionRemembered?.Invoke(this, position);
 
-        StopSpinner();
-        Hide();
-        OverlayPositioner.ClearAnchor();
+        _closing = true;
+        Surface.IsHitTestVisible = false;
+
+        // Give the keyboard back straight away rather than when the animation ends. When focus has
+        // already moved elsewhere, that choice is left alone.
+        if (GetForegroundWindow() == new WindowInteropHelper(this).Handle && _previousForeground != nint.Zero)
+            SetForegroundWindow(_previousForeground);
+
+        Retarget();
     }
 
     public event EventHandler<(int X, int Y)>? PositionRemembered;
 
-    private void Reposition() => OverlayPositioner.Place(this, _settings().OverlayPosition);
+    private void Reposition()
+    {
+        var width = Surface.ExpandedWidth;
+        var height = _open ? Surface.ContentHeight : NotchHeight;
+        OverlayPositioner.Place(this, _settings().OverlayPosition, new Rect((Width - width) / 2, CardInset, width, height));
+    }
 
     /// <summary>
     /// Brings the window forward. Windows only grants foreground to the process that owns the
@@ -272,6 +483,7 @@ public partial class OverlayWindow : Window
         else if (e.PropertyName == nameof(OverlayViewModel.IsSaved))
         {
             // Filled star when saved, outline when not.
+            SaveLabel.Text = _viewModel.IsSaved ? "Saved" : "Save";
             SaveGlyph.Text = _viewModel.IsSaved ? "" : "";
         }
     }
@@ -284,16 +496,20 @@ public partial class OverlayWindow : Window
     {
         if (_spinner is not null) return;
 
-        var animation = new DoubleAnimation(0, 360, new Duration(TimeSpan.FromSeconds(0.9)))
-        {
-            RepeatBehavior = RepeatBehavior.Forever,
-        };
-
         _spinner = new Storyboard();
-        _spinner.Children.Add(animation);
-        Storyboard.SetTarget(animation, Spinner);
-        Storyboard.SetTargetProperty(animation,
-            new PropertyPath("(UIElement.RenderTransform).(RotateTransform.Angle)"));
+
+        foreach (var ring in new[] { Spinner, CompactSpinner })
+        {
+            var animation = new DoubleAnimation(0, 360, new Duration(TimeSpan.FromSeconds(0.8)))
+            {
+                RepeatBehavior = RepeatBehavior.Forever,
+            };
+
+            Storyboard.SetTarget(animation, ring);
+            Storyboard.SetTargetProperty(animation,
+                new PropertyPath("(UIElement.RenderTransform).(RotateTransform.Angle)"));
+            _spinner.Children.Add(animation);
+        }
 
         _spinner.Begin(this, true);
     }
@@ -312,6 +528,7 @@ public partial class OverlayWindow : Window
     {
         if (_closingForReal)
         {
+            StopFrames();
             base.OnClosing(e);
             return;
         }

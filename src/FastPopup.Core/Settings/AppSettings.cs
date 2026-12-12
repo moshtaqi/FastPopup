@@ -4,7 +4,8 @@ namespace FastPopup.Core.Settings;
 
 public enum ThemeMode { System, Light, Dark }
 
-public enum OverlayPlacement { Cursor, CenterScreen, LastPosition }
+/// <summary><see cref="Notch"/> hangs the popup from the top centre of the screen.</summary>
+public enum OverlayPlacement { Cursor, CenterScreen, LastPosition, Notch }
 
 /// <summary>
 /// Which capture strategy to use. <see cref="Auto"/> tries UI Automation first and falls back to a
@@ -20,6 +21,13 @@ public enum Pronunciation { US, UK }
 /// </summary>
 public sealed record AppSettings
 {
+    private const int CurrentVersion = 2;
+
+    /// <summary>Zero in files written before the notch existed, when the cursor was the default place.</summary>
+    public int Version { get; init; }
+
+    private bool MovesToNotch => Version < 2 && OverlayPosition == OverlayPlacement.Cursor;
+
     public string GlobalShortcut { get; init; } = "Alt+D";
 
     public ThemeMode Theme { get; init; } = ThemeMode.System;
@@ -32,7 +40,7 @@ public sealed record AppSettings
 
     public bool CloseOnBlur { get; init; } = true;
 
-    public OverlayPlacement OverlayPosition { get; init; } = OverlayPlacement.Cursor;
+    public OverlayPlacement OverlayPosition { get; init; } = OverlayPlacement.Notch;
 
     /// <summary>On by default, and local only. Nothing is ever synced or uploaded by this app.</summary>
     public bool HistoryEnabled { get; init; } = true;
@@ -73,7 +81,8 @@ public sealed record AppSettings
         GlobalShortcut = string.IsNullOrWhiteSpace(GlobalShortcut) ? "Alt+D" : GlobalShortcut.Trim(),
         MaxHistoryItems = Math.Clamp(MaxHistoryItems, 10, 100_000),
         Theme = Enum.IsDefined(Theme) ? Theme : ThemeMode.System,
-        OverlayPosition = Enum.IsDefined(OverlayPosition) ? OverlayPosition : OverlayPlacement.Cursor,
+        OverlayPosition = !Enum.IsDefined(OverlayPosition) || MovesToNotch ? OverlayPlacement.Notch : OverlayPosition,
+        Version = CurrentVersion,
         CaptureMethod = Enum.IsDefined(CaptureMethod) ? CaptureMethod : CaptureMethod.Auto,
         PreferredPronunciation = Enum.IsDefined(PreferredPronunciation) ? PreferredPronunciation : Pronunciation.US,
     };

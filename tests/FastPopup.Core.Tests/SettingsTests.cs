@@ -20,6 +20,23 @@ public class SettingsTests
         Assert.False(settings.StartWithWindows);
     }
 
+    [Fact]
+    public void Old_settings_move_from_the_cursor_to_the_notch_once()
+    {
+        var old = new AppSettings { OverlayPosition = OverlayPlacement.Cursor }.Validated();
+        Assert.Equal(OverlayPlacement.Notch, old.OverlayPosition);
+
+        // Choosing the cursor afterwards is respected.
+        var chosen = (old with { OverlayPosition = OverlayPlacement.Cursor }).Validated();
+        Assert.Equal(OverlayPlacement.Cursor, chosen.OverlayPosition);
+    }
+
+    [Fact]
+    public void A_place_other_than_the_cursor_is_kept_when_upgrading() =>
+        Assert.Equal(
+            OverlayPlacement.CenterScreen,
+            new AppSettings { OverlayPosition = OverlayPlacement.CenterScreen }.Validated().OverlayPosition);
+
     [Theory]
     [InlineData(0, 10)]
     [InlineData(5, 10)]

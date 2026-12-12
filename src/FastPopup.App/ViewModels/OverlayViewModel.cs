@@ -109,6 +109,12 @@ public sealed class OverlayViewModel : ObservableObject
         SaveCommand = new RelayCommand(() => SaveRequested?.Invoke(this, EventArgs.Empty), () => HasResult);
         OpenExternallyCommand = new RelayCommand(() => OpenExternallyRequested?.Invoke(this, EventArgs.Empty));
         CloseCommand = new RelayCommand(() => CloseRequested?.Invoke(this, EventArgs.Empty));
+        LookUpCommand = new RelayCommand(parameter =>
+        {
+            if (parameter is not string word) return;
+            SetQuerySilently(word);
+            _ = SearchAsync();
+        });
         PlayCommand = new RelayCommand(parameter =>
         {
             if (parameter is PhoneticView { CanPlay: true } phonetic)
@@ -145,6 +151,7 @@ public sealed class OverlayViewModel : ObservableObject
             if (!Set(ref _query, value)) return;
 
             Raise(nameof(HasQuery));
+            Raise(nameof(ShowHeadword));
 
             if (_suppressDebounce) return;
 
@@ -164,6 +171,7 @@ public sealed class OverlayViewModel : ObservableObject
 
             Raise(nameof(IsLoading));
             Raise(nameof(HasResult));
+            Raise(nameof(ShowHeadword));
             Raise(nameof(ShowEmptyState));
             Raise(nameof(ShowError));
             Raise(nameof(ShowNotFound));
@@ -172,7 +180,14 @@ public sealed class OverlayViewModel : ObservableObject
     }
 
     public bool IsLoading => State is OverlayState.Loading or OverlayState.Capturing;
-    public bool HasResult => State == OverlayState.Result;
+    /// <summary>
+    /// The last result stays on screen, dimmed, while the next word loads. Clearing it would make
+    /// the popup shrink and grow again for every word typed.
+    /// </summary>
+    public bool HasResult => State == OverlayState.Result || (State == OverlayState.Loading && CurrentEntry is not null);
+
+    /// <summary>Shown only when the dictionary files the word under another form, such as records under record.</summary>
+    public bool ShowHeadword => HasResult && !string.Equals(Headword, Query?.Trim(), StringComparison.OrdinalIgnoreCase);
     public bool ShowEmptyState => State == OverlayState.Idle;
     public bool ShowError => State == OverlayState.Error;
     public bool ShowNotFound => State == OverlayState.NotFound;
@@ -180,7 +195,10 @@ public sealed class OverlayViewModel : ObservableObject
     public string Headword
     {
         get => _headword;
-        private set => Set(ref _headword, value);
+        private set
+        {
+            if (Set(ref _headword, value)) Raise(nameof(ShowHeadword));
+        }
     }
 
     /// <summary>Small note under the header, for example when a cached copy is being shown.</summary>
@@ -243,6 +261,9 @@ public sealed class OverlayViewModel : ObservableObject
     public ICommand OpenExternallyCommand { get; }
     public ICommand CloseCommand { get; }
     public ICommand PlayCommand { get; }
+
+    /// <summary>Searches the word given as the parameter, used by the synonyms.</summary>
+    public ICommand LookUpCommand { get; }
 
     // ------------------------------------------------------------------- actions
 

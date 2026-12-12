@@ -104,7 +104,18 @@ All placement arithmetic reads cursor position, monitor work area and DPI straig
 never goes through WPF's device-independent units. On a desktop where two displays run at different
 scale factors, converting through WPF coordinates is precisely where half-off-screen bugs come
 from. The overlay flips to the other side of the cursor when it would overflow, then clamps to the
-work area, and re-runs on every content resize because the popup grows as results arrive.
+work area, and re-runs on every content resize because the popup grows as results arrive. The notch is simpler: it
+is centred against the top of the work area.
+
+### The window never resizes, the shape inside it does
+
+Resizing a transparent window on every frame stutters, because Windows reallocates its surface each
+time. So the window has one fixed size and `NotchSurface` draws a black shape inside it. The contents
+are laid out once at full width and clipped to the shape, so no text reflows during the animation.
+Width, height and corner radius are each driven by a `Spring`, which keeps its speed when the target
+changes. A result that arrives halfway through the closed notch's entrance bends the movement instead
+of restarting it. Windows passes clicks through the fully transparent part of the window, though not
+through the soft shadow.
 
 ### Two parsing layers for one provider
 
@@ -183,7 +194,7 @@ file cannot put the app into an unusable state.
 
 ## Testing
 
-85 tests. 84 run offline; one optional test makes a real lookup.
+87 tests. 86 run offline; one optional test makes a real lookup.
 
 - **Parser** against hand-written pages in Fastdic's layout, in `fixtures/fastdic/`. The optional live
   test is the early warning for a redesign.

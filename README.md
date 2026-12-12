@@ -2,8 +2,8 @@
 
 A system-wide English to Persian popup dictionary for Windows.
 
-Select an English word in any application, press `Alt+D`, and its Persian meaning appears beside
-your cursor. No browser tab, no window switching.
+Select an English word in any application, press `Alt+D`, and its Persian meaning drops from a
+black notch at the top of the screen. No browser tab, no window switching.
 
 ```
 SELECT WORD  →  Alt+D  →  PERSIAN MEANING
@@ -11,9 +11,9 @@ SELECT WORD  →  Alt+D  →  PERSIAN MEANING
 
 FastPopup runs in the notification area and stays out of the way until you need it.
 
-![The word "contemplate" selected in a sentence, and the popup with its Persian meanings in dark and light](docs/screenshots/overlay.png)
+![The popup closed, as a small black notch showing the word "contemplate", and open, with its Persian meanings](docs/screenshots/overlay.png)
 
-*The popup follows the Windows light or dark setting. The text in this picture is sample data, not Fastdic content.*
+*Left: while it looks the word up. Right: the result. The text in this picture is sample data, not Fastdic content.*
 
 ---
 
@@ -55,6 +55,14 @@ just type. With a word already captured, start typing to replace it.
 
 Left-click the tray icon to search. Right-click it for history, settings and quit. Closing the
 popup does not quit the app; only tray **Quit** does.
+
+Click a synonym to look it up.
+
+### Where it appears
+
+The popup hangs from the top centre of whichever screen the cursor is on. If you would rather have it
+beside the cursor, in the centre, or where it last was, choose that in Settings. It is pure black in
+every theme. If Windows' animation effects are off, it appears without moving.
 
 ### Changing the shortcut
 

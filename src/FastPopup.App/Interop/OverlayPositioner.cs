@@ -55,21 +55,32 @@ internal static class OverlayPositioner
     /// Moves the window so it sits beside the anchor and stays wholly inside the work area of the
     /// monitor the anchor is on. Called on every show and again whenever the content resizes.
     /// </summary>
-    public static void Place(Window window, OverlayPlacement placement)
+    /// <param name="card">
+    /// The visible card inside the window, in device-independent units. The window itself is larger
+    /// and transparent, so that the card can animate without the window having to resize.
+    /// </param>
+    public static void Place(Window window, OverlayPlacement placement, Rect card)
     {
         var handle = new WindowInteropHelper(window).Handle;
         if (handle == nint.Zero) return;
 
         if (!GetWindowRect(handle, out var bounds)) return;
 
-        var width = bounds.Width;
-        var height = bounds.Height;
-        if (width <= 0 || height <= 0) return;
+        if (bounds.Width <= 0 || bounds.Height <= 0) return;
 
         var anchor = ActiveAnchor ?? CursorPosition();
         var work = WorkAreaFor(anchor);
 
         var scale = DpiScaleFor(handle);
+
+        if (placement == OverlayPlacement.Notch)
+        {
+            SetWindowPos(handle, HWND_TOPMOST, work.Left + (work.Width - bounds.Width) / 2, work.Top, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
+            return;
+        }
+
+        var width = (int)Math.Ceiling(card.Width * scale);
+        var height = (int)Math.Ceiling(card.Height * scale);
         var offset = (int)Math.Round(CursorOffset * scale);
 
         int x, y;
@@ -94,16 +105,18 @@ internal static class OverlayPositioner
         x = Math.Clamp(x, work.Left, Math.Max(work.Left, work.Right - width));
         y = Math.Clamp(y, work.Top, Math.Max(work.Top, work.Bottom - height));
 
+        x -= (int)Math.Round(card.X * scale);
+        y -= (int)Math.Round(card.Y * scale);
+
         SetWindowPos(handle, HWND_TOPMOST, x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
     }
 
-    /// <summary>Current physical position of the window, for the remember-last-position setting.</summary>
-    public static (int X, int Y)? CurrentPosition(Window window)
-    {
-        var handle = new WindowInteropHelper(window).Handle;
-        if (handle == nint.Zero || !GetWindowRect(handle, out var bounds)) return null;
-        return (bounds.Left, bounds.Top);
-    }
+    /// <summary>Height available on the anchor's monitor, in that window's device-independent units.</summary>
+    public static double AvailableHeight(Window window) =>
+        WorkAreaFor(ActiveAnchor ?? CursorPosition()).Height / DpiScaleFor(new WindowInteropHelper(window).Handle);
+
+    /// <summary>Where the popup was anchored, for the remember-last-position setting.</summary>
+    public static (int X, int Y)? CurrentPosition() => ActiveAnchor is { } anchor ? (anchor.X, anchor.Y) : null;
 
     public static POINT CursorPosition() =>
         GetCursorPos(out var point) ? point : new POINT { X = 0, Y = 0 };

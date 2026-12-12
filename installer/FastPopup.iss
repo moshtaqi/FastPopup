@@ -3,7 +3,7 @@
 ; application itself running asInvoker.
 
 #define AppName       "FastPopup"
-#define AppVersion    "0.2.0"
+#define AppVersion    "0.3.0"
 #define AppPublisher  "FastPopup contributors"
 #define AppExeName    "FastPopup.exe"
 #define SourceDir     "..\dist\FastPopup"

@@ -54,7 +54,7 @@ public partial class App : Application
     private CancellationTokenSource? _captureCancellation;
 
     public static string Version =>
-        Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.2.0";
+        Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.3.0";
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -179,8 +179,7 @@ public partial class App : Application
             _settings.Update(s => s with { LastOverlayX = position.X, LastOverlayY = position.Y });
 
         // Creating the handle now means the first shortcut press shows an already-built window.
-        _overlay.ShowPassive();
-        _overlay.Hide();
+        _overlay.Prepare();
     }
 
     private void BuildTray()

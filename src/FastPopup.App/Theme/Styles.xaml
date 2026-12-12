@@ -10,8 +10,6 @@
     <FontFamily x:Key="Font.Persian">Vazirmatn, IRANSansX, IRANSans, Segoe UI, Tahoma</FontFamily>
     <FontFamily x:Key="Font.Mono">Cascadia Mono, Consolas, Segoe UI</FontFamily>
 
-    <sys:Double x:Key="Size.Overlay.Width">420</sys:Double>
-    <sys:Double x:Key="Size.Overlay.MaxHeight">560</sys:Double>
     <CornerRadius x:Key="Radius.Window">14</CornerRadius>
 
     <!-- Text ================================================================================= -->
@@ -151,10 +149,32 @@
     </Style>
 
     <Style x:Key="Button.Primary" TargetType="Button" BasedOn="{StaticResource Button.Pill}">
-        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="Padding" Value="16,7" />
         <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Chrome"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{DynamicResource Brush.TextMuted}"
+                            CornerRadius="8"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Opacity" Value="0.82" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Chrome" Property="BorderThickness" Value="2" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Search box =========================================================================== -->
@@ -197,7 +217,7 @@
     </Style>
 
     <!-- Scrolling ============================================================================
-         A slim overlay-style bar. The default WPF bar is wide enough to unbalance a 420px popup. -->
+         A slim overlay-style bar. The default WPF bar is wide enough to unbalance a narrow popup. -->
 
     <Style x:Key="ScrollBar.Thumb" TargetType="Thumb">
         <Setter Property="IsTabStop" Value="False" />
@@ -337,7 +357,7 @@
                                        Text="&#xE73E;"
                                        FontFamily="Segoe MDL2 Assets"
                                        FontSize="9.5"
-                                       Foreground="#FFFFFF"
+                                       Foreground="{DynamicResource Brush.OnAccent}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        Visibility="Collapsed" />
@@ -377,6 +397,7 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="Chrome"
                             Background="Transparent"
+                            BorderBrush="{DynamicResource Brush.TextMuted}"
                             CornerRadius="7"
                             Padding="{TemplateBinding Padding}"
                             SnapsToDevicePixels="True">
@@ -387,12 +408,12 @@
                             <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Surface}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Hover}" />
+                            <Setter TargetName="Chrome" Property="BorderThickness" Value="1.5" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

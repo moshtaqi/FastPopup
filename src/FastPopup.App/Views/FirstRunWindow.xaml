@@ -19,7 +19,7 @@
             BorderThickness="1"
             CornerRadius="14">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="0.4" Color="#000000" />
+            <DropShadowEffect BlurRadius="11" ShadowDepth="2" Direction="270" Opacity="0.34" Color="#000000" />
         </Border.Effect>
 
         <StackPanel Margin="24,20,24,20">
@@ -49,13 +49,12 @@
                 <TextBlock Style="{StaticResource Text.Base}" FontSize="13" Margin="0,0,0,8">
                     <Run Text="2." Foreground="{DynamicResource Brush.Accent}" FontWeight="SemiBold" />
                     <Run Text="  Press" />
-                    <Run x:Name="ShortcutRun" Text="Alt + D" FontWeight="SemiBold" />
-                    <Run Text="." />
+                    <Run x:Name="ShortcutRun" Text="Alt + D" FontWeight="SemiBold" /><Run Text="." />
                 </TextBlock>
 
                 <TextBlock Style="{StaticResource Text.Base}" FontSize="13" Margin="0,0,0,8">
                     <Run Text="3." Foreground="{DynamicResource Brush.Accent}" FontWeight="SemiBold" />
-                    <Run Text="  Its Persian meaning appears beside your cursor. Esc closes it." />
+                    <Run Text="  Its meaning drops from the top of the screen. Esc closes it." />
                 </TextBlock>
             </StackPanel>
 
@@ -65,6 +64,7 @@
                     Margin="0,10,0,16">
                 <CheckBox x:Name="StartWithWindowsCheck"
                           IsChecked="True"
+                          Style="{StaticResource Check.Setting}"
                           Foreground="{DynamicResource Brush.Text}"
                           FontSize="12.5">
                     <StackPanel>

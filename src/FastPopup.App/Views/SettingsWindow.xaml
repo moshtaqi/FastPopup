@@ -18,7 +18,7 @@
             BorderThickness="1"
             CornerRadius="14">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="0.4" Color="#000000" />
+            <DropShadowEffect BlurRadius="11" ShadowDepth="2" Direction="270" Opacity="0.34" Color="#000000" />
         </Border.Effect>
 
         <Grid>
@@ -102,7 +102,7 @@
                                       Margin="0,0,0,14"
                                       Click="OnSettingToggled" />
 
-                            <TextBlock Text="Theme" Style="{StaticResource Text.Secondary}" Margin="0,0,0,7" />
+                            <TextBlock Text="Theme for windows (the popup is always black)" Style="{StaticResource Text.Secondary}" Margin="0,0,0,7" />
                             <Border Style="{StaticResource Segment.Group}" Margin="0,0,0,14">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton x:Name="ThemeSystem" Style="{StaticResource Radio.Segment}" Content="System" GroupName="Theme" Click="OnThemeChanged" />
@@ -114,6 +114,7 @@
                             <TextBlock Text="Where the popup appears" Style="{StaticResource Text.Secondary}" Margin="0,0,0,7" />
                             <Border Style="{StaticResource Segment.Group}">
                                 <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="PlaceNotch" Style="{StaticResource Radio.Segment}" Content="Notch" GroupName="Place" Click="OnSettingToggled" />
                                     <RadioButton x:Name="PlaceCursor" Style="{StaticResource Radio.Segment}" Content="Near cursor" GroupName="Place" Click="OnSettingToggled" />
                                     <RadioButton x:Name="PlaceCenter" Style="{StaticResource Radio.Segment}" Content="Centre" GroupName="Place" Click="OnSettingToggled" />
                                     <RadioButton x:Name="PlaceLast" Style="{StaticResource Radio.Segment}" Content="Last position" GroupName="Place" Click="OnSettingToggled" />

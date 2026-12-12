@@ -22,7 +22,7 @@ public partial class FirstRunWindow : Window
         // Same suppression as the overlay: these windows are transparent too.
         TransparentWindowChrome.Apply(this);
 
-        ShortcutRun.Text = $" {shortcut.Replace("+", " + ")} ";
+        ShortcutRun.Text = $" {shortcut.Replace("+", " + ")}";
 
         // Borderless windows need dragging wired up by hand.
         MouseLeftButtonDown += (_, e) =>

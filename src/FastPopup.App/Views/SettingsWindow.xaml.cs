@@ -85,6 +85,7 @@ public partial class SettingsWindow : Window
         ThemeLight.IsChecked = current.Theme == AppTheme.Light;
         ThemeDark.IsChecked = current.Theme == AppTheme.Dark;
 
+        PlaceNotch.IsChecked = current.OverlayPosition == OverlayPlacement.Notch;
         PlaceCursor.IsChecked = current.OverlayPosition == OverlayPlacement.Cursor;
         PlaceCenter.IsChecked = current.OverlayPosition == OverlayPlacement.CenterScreen;
         PlaceLast.IsChecked = current.OverlayPosition == OverlayPlacement.LastPosition;
@@ -247,7 +248,8 @@ public partial class SettingsWindow : Window
             CloseOnBlur = CloseOnBlur.IsChecked == true,
             OverlayPosition = PlaceCenter.IsChecked == true ? OverlayPlacement.CenterScreen
                             : PlaceLast.IsChecked == true ? OverlayPlacement.LastPosition
-                            : OverlayPlacement.Cursor,
+                            : PlaceCursor.IsChecked == true ? OverlayPlacement.Cursor
+                            : OverlayPlacement.Notch,
             CaptureMethod = CaptureUia.IsChecked == true ? CaptureMethod.UiAutomationOnly
                           : CaptureClipboard.IsChecked == true ? CaptureMethod.ClipboardOnly
                           : CaptureMethod.Auto,

@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- The popup is always pure black, whatever the theme, because it continues the edge of the
+         screen. With no colour to lean on, weight and brightness carry the hierarchy. -->
+    <SolidColorBrush x:Key="Brush.Surface"        Color="#000000" />
+    <SolidColorBrush x:Key="Brush.SurfaceRaised"  Color="#1C1C1E" />
+    <SolidColorBrush x:Key="Brush.SurfaceSunken"  Color="#000000" />
+    <SolidColorBrush x:Key="Brush.Border"         Color="#3A3A3C" />
+    <SolidColorBrush x:Key="Brush.BorderSubtle"   Color="#262628" />
+
+    <SolidColorBrush x:Key="Brush.Text"           Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.TextSecondary"  Color="#AEAEB2" />
+    <SolidColorBrush x:Key="Brush.TextMuted"      Color="#8E8E93" />
+    <SolidColorBrush x:Key="Brush.Meaning"        Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="Brush.Accent"         Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.OnAccent"       Color="#000000" />
+    <SolidColorBrush x:Key="Brush.AccentSoft"     Color="#1C1C1E" />
+    <SolidColorBrush x:Key="Brush.Danger"         Color="#FF6961" />
+    <SolidColorBrush x:Key="Brush.Hover"          Color="#2C2C2E" />
+    <SolidColorBrush x:Key="Brush.Selection"      Color="#8E8E93" />
+</ResourceDictionary>

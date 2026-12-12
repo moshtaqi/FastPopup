@@ -1,3 +1,15 @@
+# FastPopup 0.3.0
+
+- The popup is now a notch. It hangs from the top of the screen, shows the word while it looks it up,
+  and opens into the result. Copies that used the old default place, beside the cursor, move to the
+  notch once; Settings can move them back.
+- Pure black and white throughout. The blue accent is gone, and so is the old icon.
+- The search box is also the title, so the word is no longer written twice.
+- Synonyms can be clicked to look them up.
+- The last result stays visible, dimmed, while the next one loads, so the popup no longer collapses
+  between words.
+- Closing the popup gives the keyboard back to the app you were in.
+
 # FastPopup 0.2.0
 
 ## Fixed

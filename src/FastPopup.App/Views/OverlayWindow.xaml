@@ -2,10 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:FastPopup.App.ViewModels"
-        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+        xmlns:views="clr-namespace:FastPopup.App.Views"
         Title="FastPopup"
-        Width="{DynamicResource Size.Overlay.Width}"
-        SizeToContent="Height"
+        Width="560"
+        Height="700"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -18,380 +18,564 @@
         FontFamily="{DynamicResource Font.Ui}">
 
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisible" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Overrides the app's palette here only: the popup is black in every theme. -->
+                <ResourceDictionary Source="/FastPopup;component/Theme/Notch.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
-        <!-- One sense: its qualifiers, the Persian gloss, and any example sentences. -->
-        <DataTemplate DataType="{x:Type vm:SenseView}">
-            <StackPanel Margin="0,0,0,11">
+            <BooleanToVisibilityConverter x:Key="BoolToVisible" />
 
-                <!-- Qualifiers that narrow the sense: register, grammar, difficulty band. -->
-                <WrapPanel FlowDirection="RightToLeft"
-                           Margin="0,0,0,3"
-                           Visibility="{Binding HasMeta, Converter={StaticResource BoolToVisible}}">
-                    <Border Style="{StaticResource Chip.Meta}"
-                            Margin="0,0,5,0"
-                            Visibility="{Binding HasCategory, Converter={StaticResource BoolToVisible}}">
-                        <TextBlock Text="{Binding Category}"
-                                   Style="{StaticResource Text.MeaningSmall}"
-                                   FontSize="10.5"
-                                   LineHeight="15"
-                                   Foreground="{DynamicResource Brush.Accent}" />
-                    </Border>
+            <Style x:Key="Button.Capsule" TargetType="Button">
+                <Setter Property="Background" Value="{DynamicResource Brush.SurfaceRaised}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                <Setter Property="FontFamily" Value="{DynamicResource Font.Ui}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="Height" Value="28" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid>
+                                <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="14" />
+                                <Border x:Name="Focus" CornerRadius="14" BorderThickness="1.5"
+                                        BorderBrush="{DynamicResource Brush.Accent}" Visibility="Collapsed" />
+                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Border}" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Focus" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.4" />
+                                    <Setter Property="Cursor" Value="Arrow" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
 
-                    <Border Style="{StaticResource Chip.Meta}"
-                            Margin="0,0,5,0"
-                            Visibility="{Binding HasNotes, Converter={StaticResource BoolToVisible}}">
-                        <TextBlock Text="{Binding Notes}" Style="{StaticResource Text.Muted}" FontSize="10.5" />
-                    </Border>
+            <!-- The bar floats in the margin instead of taking width from the text. -->
+            <ControlTemplate x:Key="ScrollViewer.Floating" TargetType="ScrollViewer">
+                <Grid>
+                    <ScrollContentPresenter Margin="{TemplateBinding Padding}"
+                                            CanContentScroll="{TemplateBinding CanContentScroll}" />
+                    <ScrollBar x:Name="PART_VerticalScrollBar"
+                               Width="12"
+                               HorizontalAlignment="Right"
+                               Margin="0,2"
+                               Maximum="{TemplateBinding ScrollableHeight}"
+                               ViewportSize="{TemplateBinding ViewportHeight}"
+                               Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                               Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}">
+                        <ScrollBar.Template>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                    <Track.Thumb>
+                                        <Thumb>
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Border Background="Transparent">
+                                                        <Border x:Name="Bar"
+                                                                Width="4"
+                                                                CornerRadius="2"
+                                                                Background="{DynamicResource Brush.Border}" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bar" Property="Background" Value="{DynamicResource Brush.TextMuted}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsDragging" Value="True">
+                                                            <Setter TargetName="Bar" Property="Background" Value="{DynamicResource Brush.TextMuted}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </Track.Thumb>
+                                    <Track.IncreaseRepeatButton>
+                                        <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False" />
+                                    </Track.IncreaseRepeatButton>
+                                    <Track.DecreaseRepeatButton>
+                                        <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False" />
+                                    </Track.DecreaseRepeatButton>
+                                </Track>
+                            </ControlTemplate>
+                        </ScrollBar.Template>
+                    </ScrollBar>
+                </Grid>
+            </ControlTemplate>
 
-                    <Border Style="{StaticResource Chip.Meta}"
-                            Visibility="{Binding HasCefr, Converter={StaticResource BoolToVisible}}">
-                        <TextBlock Text="{Binding Cefr}"
-                                   Style="{StaticResource Text.Muted}"
-                                   FontSize="10.5"
-                                   FontWeight="SemiBold" />
-                    </Border>
-                </WrapPanel>
+            <Style x:Key="Tag" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource Brush.SurfaceRaised}" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="Padding" Value="6,2" />
+                <Setter Property="Margin" Value="0,0,5,0" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+            </Style>
 
-                <!-- The ordinal is a run inside the same right-to-left paragraph rather than its
-                     own column, so it sits flush against the start of the Persian line instead of
-                     being stranded at the card edge when the text wraps. -->
-                <TextBlock Style="{StaticResource Text.Meaning}">
-                    <Run Text="{Binding Ordinal, Mode=OneWay}"
-                         FontSize="11"
-                         Foreground="{DynamicResource Brush.TextMuted}" />
-                    <Run Text="{Binding MeaningFa, Mode=OneWay}" />
-                </TextBlock>
+            <!-- One sense: the Persian gloss at the right, what narrows it at the left. -->
+            <DataTemplate DataType="{x:Type vm:SenseView}">
+                <StackPanel Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                <ItemsControl ItemsSource="{Binding Examples}" Margin="0,5,0,0">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Margin="0,0,0,7">
-                                <TextBlock Text="{Binding Source}"
-                                           Style="{StaticResource Text.Example}"
-                                           FlowDirection="LeftToRight"
-                                           TextAlignment="Left" />
-                                <TextBlock Text="{Binding TranslationFa}"
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,5,10,0"
+                                    Visibility="{Binding HasMeta, Converter={StaticResource BoolToVisible}}">
+                            <Border Style="{StaticResource Tag}"
+                                    Visibility="{Binding HasCefr, Converter={StaticResource BoolToVisible}}">
+                                <TextBlock Text="{Binding Cefr}"
+                                           Style="{StaticResource Text.Secondary}"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold" />
+                            </Border>
+                            <Border Style="{StaticResource Tag}"
+                                    Visibility="{Binding HasCategory, Converter={StaticResource BoolToVisible}}">
+                                <TextBlock Text="{Binding Category}"
                                            Style="{StaticResource Text.MeaningSmall}"
-                                           Visibility="{Binding HasTranslation, Converter={StaticResource BoolToVisible}}" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-        </DataTemplate>
+                                           FontSize="10.5"
+                                           LineHeight="14"
+                                           MaxWidth="110" />
+                            </Border>
+                            <Border Style="{StaticResource Tag}"
+                                    Visibility="{Binding HasNotes, Converter={StaticResource BoolToVisible}}">
+                                <TextBlock Text="{Binding Notes}"
+                                           Style="{StaticResource Text.Secondary}"
+                                           FontSize="10.5"
+                                           MaxWidth="110"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Notes}" />
+                            </Border>
+                        </StackPanel>
 
-        <!-- One part of speech and everything filed under it. -->
-        <DataTemplate DataType="{x:Type vm:GroupView}">
-            <StackPanel Margin="0,0,0,14">
-                <Border Style="{StaticResource Chip.PartOfSpeech}"
-                        HorizontalAlignment="Left"
-                        Margin="0,0,0,8"
-                        Visibility="{Binding HasPartOfSpeech, Converter={StaticResource BoolToVisible}}">
+                        <!-- The ordinal is a run inside the same right-to-left paragraph rather than
+                             its own column, so it stays at the start of the line when text wraps. -->
+                        <TextBlock Grid.Column="1" Style="{StaticResource Text.Meaning}" FontSize="17" LineHeight="29">
+                            <Run Text="{Binding Ordinal, Mode=OneWay}"
+                                 FontSize="11"
+                                 Foreground="{DynamicResource Brush.TextMuted}" />
+                            <Run Text="{Binding MeaningFa, Mode=OneWay}" />
+                        </TextBlock>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding Examples}" Margin="0,4,0,0" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,6">
+                                    <TextBlock Text="{Binding Source}"
+                                               Style="{StaticResource Text.Example}"
+                                               FontSize="12.5"
+                                               FlowDirection="LeftToRight"
+                                               TextAlignment="Left" />
+                                    <TextBlock Text="{Binding TranslationFa}"
+                                               Style="{StaticResource Text.MeaningSmall}"
+                                               Foreground="{DynamicResource Brush.TextMuted}"
+                                               Visibility="{Binding HasTranslation, Converter={StaticResource BoolToVisible}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </DataTemplate>
+
+            <!-- One part of speech and everything filed under it. -->
+            <DataTemplate DataType="{x:Type vm:GroupView}">
+                <StackPanel Margin="0,0,0,8">
                     <TextBlock Text="{Binding PartOfSpeech}"
-                               FontSize="11"
+                               FontSize="11.5"
                                FontWeight="SemiBold"
-                               Foreground="{DynamicResource Brush.Accent}" />
-                </Border>
-
-                <ItemsControl ItemsSource="{Binding Senses}" />
-            </StackPanel>
-        </DataTemplate>
+                               Margin="0,0,0,2"
+                               Foreground="{DynamicResource Brush.TextMuted}"
+                               Visibility="{Binding HasPartOfSpeech, Converter={StaticResource BoolToVisible}}" />
+                    <ItemsControl ItemsSource="{Binding Senses}" Focusable="False" />
+                </StackPanel>
+            </DataTemplate>
+        </ResourceDictionary>
     </Window.Resources>
 
-    <!-- The margin is dead space for the drop shadow; the card itself starts inside it. -->
-    <Border x:Name="Card"
-            Margin="10"
-            Background="{DynamicResource Brush.Surface}"
-            BorderBrush="{DynamicResource Brush.Border}"
-            BorderThickness="1"
-            CornerRadius="{DynamicResource Radius.Window}"
-            SnapsToDevicePixels="True">
+    <Grid>
+        <!-- The shadow is cast by a copy of the shape, so that only the copy pays for the blur and
+             the text in front of it stays sharp. -->
+        <views:NotchSurface x:Name="Shadow" IsHitTestVisible="False">
+            <views:NotchSurface.Effect>
+                <DropShadowEffect BlurRadius="28" ShadowDepth="6" Direction="270" Opacity="0.35" Color="#000000" />
+            </views:NotchSurface.Effect>
+        </views:NotchSurface>
 
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="11" ShadowDepth="2" Direction="270" Opacity="0.34" Color="#000000" />
-        </Border.Effect>
+        <views:NotchSurface x:Name="Surface">
+            <Grid>
+                <!-- Closed: the word and a spinner, the size of a real notch. ================== -->
+                <Grid x:Name="Compact"
+                      Height="36"
+                      VerticalAlignment="Top"
+                      HorizontalAlignment="Center"
+                      IsHitTestVisible="False">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
-            <!-- Header ==================================================================== -->
-            <Grid Grid.Row="0" Margin="14,12,10,11">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <TextBlock Grid.Column="0"
-                           Text="&#xE721;"
-                           FontFamily="Segoe MDL2 Assets"
-                           FontSize="13"
-                           VerticalAlignment="Center"
-                           Margin="0,0,9,0"
-                           Foreground="{DynamicResource Brush.TextMuted}" />
-
-                <Grid Grid.Column="1">
-                    <TextBox x:Name="SearchBox"
-                             Style="{StaticResource TextBox.Search}"
-                             Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
-                             AutomationProperties.Name="Search word"
-                             MaxLength="200" />
-
-                    <TextBlock Text="Type an English word"
-                               FontSize="15"
-                               IsHitTestVisible="False"
+                    <TextBlock Text="&#xE721;"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="12"
+                               Margin="16,0,0,0"
                                VerticalAlignment="Center"
-                               Foreground="{DynamicResource Brush.TextMuted}">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasQuery}" Value="False">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                               Foreground="{DynamicResource Brush.Text}" />
+
+                    <TextBlock Grid.Column="1"
+                               x:Name="CompactWord"
+                               Style="{StaticResource Text.Base}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               MaxWidth="280"
+                               Margin="10,0"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <Ellipse Grid.Column="2"
+                             x:Name="CompactSpinner"
+                             Width="13" Height="13"
+                             Margin="0,0,16,0"
+                             Stroke="{DynamicResource Brush.Accent}"
+                             StrokeThickness="2"
+                             StrokeDashArray="9 30"
+                             StrokeDashCap="Round"
+                             RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform>
+                            <RotateTransform />
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
                 </Grid>
 
-                <Ellipse x:Name="Spinner"
-                         Grid.Column="2"
-                         Width="14" Height="14"
-                         Margin="6,0,4,0"
-                         Stroke="{DynamicResource Brush.Accent}"
-                         StrokeThickness="2"
-                         StrokeDashArray="3.2 2.4"
-                         RenderTransformOrigin="0.5,0.5"
-                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisible}}">
-                    <Ellipse.RenderTransform>
-                        <RotateTransform x:Name="SpinnerRotation" />
-                    </Ellipse.RenderTransform>
-                </Ellipse>
+                <!-- Open ======================================================================= -->
+                <Grid x:Name="Full" VerticalAlignment="Top" RenderTransformOrigin="0.5,0">
+                    <Grid.RenderTransform>
+                        <ScaleTransform />
+                    </Grid.RenderTransform>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-                <Button Grid.Column="3"
-                        Style="{StaticResource Button.Icon}"
-                        Command="{Binding CloseCommand}"
-                        Content="&#xE711;"
-                        FontFamily="Segoe MDL2 Assets"
-                        FontSize="11"
-                        ToolTip="Close (Esc)"
-                        AutomationProperties.Name="Close" />
-            </Grid>
+                    <!-- The search box is also the title, so the word is only written once. -->
+                    <Grid Grid.Row="0" Margin="24,16,14,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-            <Border Grid.Row="1" Height="1" Background="{DynamicResource Brush.BorderSubtle}" />
+                        <TextBox x:Name="SearchBox"
+                                 Style="{StaticResource TextBox.Search}"
+                                 FontSize="24"
+                                 FontWeight="SemiBold"
+                                 Margin="-2,0,0,0"
+                                 Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Search word"
+                                 MaxLength="200" />
 
-            <!-- Body ====================================================================== -->
-            <ScrollViewer Grid.Row="2"
-                          x:Name="Body"
-                          MaxHeight="{DynamicResource Size.Overlay.MaxHeight}"
-                          VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled"
-                          Padding="14,12,10,12"
-                          Focusable="False">
-                <Grid>
-                    <!-- Result -->
-                    <StackPanel Visibility="{Binding HasResult, Converter={StaticResource BoolToVisible}}">
-                        <TextBlock Text="{Binding Headword}" Style="{StaticResource Text.Headword}" />
+                        <TextBlock Text="Type an English word"
+                                   FontSize="24"
+                                   FontWeight="SemiBold"
+                                   IsHitTestVisible="False"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Muted}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasQuery}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <Ellipse x:Name="Spinner"
+                                 Grid.Column="1"
+                                 Width="15" Height="15"
+                                 Margin="8,0,6,0"
+                                 Stroke="{DynamicResource Brush.Accent}"
+                                 StrokeThickness="2"
+                                 StrokeDashArray="10 30"
+                                 StrokeDashCap="Round"
+                                 RenderTransformOrigin="0.5,0.5"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisible}}">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <Button Grid.Column="2"
+                                Style="{StaticResource Button.Icon}"
+                                Command="{Binding CloseCommand}"
+                                Content="&#xE711;"
+                                FontFamily="Segoe MDL2 Assets"
+                                FontSize="11"
+                                ToolTip="Close (Esc)"
+                                AutomationProperties.Name="Close" />
+                    </Grid>
+
+                    <StackPanel Grid.Row="1"
+                                Margin="24,0,24,0"
+                                Visibility="{Binding HasResult, Converter={StaticResource BoolToVisible}}">
+                        <TextBlock Style="{StaticResource Text.Secondary}"
+                                   FontSize="13"
+                                   Margin="0,4,0,0"
+                                   Visibility="{Binding ShowHeadword, Converter={StaticResource BoolToVisible}}">
+                            <Run Text="Showing" />
+                            <Run Text="{Binding Headword, Mode=OneWay}"
+                                 FontWeight="SemiBold"
+                                 Foreground="{DynamicResource Brush.Text}" />
+                        </TextBlock>
 
                         <ItemsControl ItemsSource="{Binding Phonetics}"
-                                      Margin="0,5,0,0"
+                                      Margin="0,8,0,0"
+                                      Focusable="False"
                                       Visibility="{Binding ShowPhonetics, Converter={StaticResource BoolToVisible}}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <WrapPanel Orientation="Horizontal" />
+                                    <WrapPanel />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Button Style="{StaticResource Button.Pill}"
-                                            Margin="0,3,6,3"
-                                            Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    <Button Style="{StaticResource Button.Capsule}"
+                                            Margin="0,0,6,4"
+                                            Command="{Binding DataContext.PlayCommand, RelativeSource={RelativeSource AncestorType=views:NotchSurface}}"
                                             CommandParameter="{Binding}"
                                             IsEnabled="{Binding CanPlay}"
                                             AutomationProperties.Name="{Binding AccessibleName}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE767;"
                                                        FontFamily="Segoe MDL2 Assets"
-                                                       FontSize="10"
+                                                       FontSize="11"
                                                        VerticalAlignment="Center"
-                                                       Margin="0,0,5,0"
+                                                       Margin="0,0,6,0"
                                                        Visibility="{Binding CanPlay, Converter={StaticResource BoolToVisible}}" />
                                             <TextBlock Text="{Binding Label}"
                                                        FontWeight="SemiBold"
-                                                       FontSize="10.5"
+                                                       FontSize="11"
                                                        VerticalAlignment="Center"
                                                        Margin="0,0,6,0" />
                                             <TextBlock Text="{Binding Ipa}"
-                                                       FontFamily="{DynamicResource Font.Ui}"
-                                                       FontSize="11.5"
-                                                       VerticalAlignment="Center" />
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource Brush.TextSecondary}" />
                                         </StackPanel>
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                    </StackPanel>
 
-                        <ItemsControl ItemsSource="{Binding Forms}"
-                                      Margin="0,6,0,0"
-                                      Visibility="{Binding ShowForms, Converter={StaticResource BoolToVisible}}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel Orientation="Horizontal" FlowDirection="RightToLeft" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Style="{StaticResource Chip.Meta}" Margin="0,2,5,2">
-                                        <TextBlock Text="{Binding}"
-                                                   Style="{StaticResource Text.MeaningSmall}"
-                                                   FontSize="11"
-                                                   LineHeight="16" />
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                    <ScrollViewer Grid.Row="2"
+                                  x:Name="Body"
+                                  Template="{StaticResource ScrollViewer.Floating}"
+                                  ScrollChanged="OnBodyScrolled"
+                                  MaxHeight="430"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Margin="0,10,6,0"
+                                  Padding="24,0,18,0"
+                                  Focusable="False">
+                        <Grid>
+                            <!-- Result -->
+                            <StackPanel>
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="{Binding HasResult, Converter={StaticResource BoolToVisible}}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                                                <Setter Property="Opacity" Value="0.4" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
 
-                        <TextBlock Text="{Binding StatusNote}"
-                                   Style="{StaticResource Text.Muted}"
-                                   Margin="0,7,0,0"
-                                   TextWrapping="Wrap"
-                                   Visibility="{Binding HasStatusNote, Converter={StaticResource BoolToVisible}}" />
+                                <ItemsControl ItemsSource="{Binding Groups}" Focusable="False" />
 
-                        <Border Height="1" Background="{DynamicResource Brush.BorderSubtle}" Margin="0,11,0,12" />
+                                <StackPanel Margin="0,0,0,12"
+                                            Visibility="{Binding ShowForms, Converter={StaticResource BoolToVisible}}">
+                                    <TextBlock Text="Forms"
+                                               Style="{StaticResource Text.Muted}"
+                                               FontSize="11.5"
+                                               FontWeight="SemiBold"
+                                               Margin="0,0,0,5" />
+                                    <ItemsControl ItemsSource="{Binding Forms}" Focusable="False">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel FlowDirection="RightToLeft" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}"
+                                                           Style="{StaticResource Text.MeaningSmall}"
+                                                           Margin="0,0,16,2" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
 
-                        <ItemsControl ItemsSource="{Binding Groups}" />
+                                <StackPanel Margin="0,0,0,8"
+                                            Visibility="{Binding ShowSynonyms, Converter={StaticResource BoolToVisible}}">
+                                    <TextBlock Text="Synonyms"
+                                               Style="{StaticResource Text.Muted}"
+                                               FontSize="11.5"
+                                               FontWeight="SemiBold"
+                                               Margin="0,0,0,7" />
+                                    <ItemsControl ItemsSource="{Binding Synonyms}" Focusable="False">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding}"
+                                                        Style="{StaticResource Button.Capsule}"
+                                                        Margin="0,0,6,6"
+                                                        Command="{Binding DataContext.LookUpCommand, RelativeSource={RelativeSource AncestorType=views:NotchSurface}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="Look up this word" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
 
-                        <StackPanel Visibility="{Binding ShowSynonyms, Converter={StaticResource BoolToVisible}}">
-                            <TextBlock Text="Synonyms" Style="{StaticResource Text.Muted}" Margin="0,0,0,6" />
-                            <ItemsControl ItemsSource="{Binding Synonyms}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource Chip.Meta}" Margin="0,2,5,2">
-                                            <TextBlock Text="{Binding}" Style="{StaticResource Text.Secondary}" FontSize="11" />
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <!-- Idle -->
+                            <TextBlock Style="{StaticResource Text.Secondary}"
+                                       FontSize="13"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,10"
+                                       Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisible}}"
+                                       Text="Or select a word in any app and press the shortcut." />
+
+                            <!-- Not found -->
+                            <StackPanel Margin="0,0,0,10" Visibility="{Binding ShowNotFound, Converter={StaticResource BoolToVisible}}">
+                                <TextBlock Text="{Binding ErrorTitle}"
+                                           Style="{StaticResource Text.Base}"
+                                           FontSize="14"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="Check the spelling above, or open it on Fastdic."
+                                           Style="{StaticResource Text.Secondary}"
+                                           FontSize="13"
+                                           TextWrapping="Wrap"
+                                           Margin="0,5,0,0" />
+                            </StackPanel>
+
+                            <!-- Error -->
+                            <StackPanel Margin="0,0,0,10" Visibility="{Binding ShowError, Converter={StaticResource BoolToVisible}}">
+                                <TextBlock Text="{Binding ErrorTitle}"
+                                           Style="{StaticResource Text.Base}"
+                                           FontSize="14"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource Brush.Danger}" />
+                                <TextBlock Text="{Binding ErrorDetail}"
+                                           Style="{StaticResource Text.Secondary}"
+                                           FontSize="13"
+                                           TextWrapping="Wrap"
+                                           Margin="0,5,0,0"
+                                           Visibility="{Binding HasErrorDetail, Converter={StaticResource BoolToVisible}}" />
+                                <Button Content="Retry"
+                                        Style="{StaticResource Button.Capsule}"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,11,0,0"
+                                        Command="{Binding RetryCommand}"
+                                        Visibility="{Binding CanRetry, Converter={StaticResource BoolToVisible}}" />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <!-- Says there is more below, where a hard cut would look like a fault. -->
+                    <Rectangle Grid.Row="2"
+                               x:Name="BodyFade"
+                               Height="28"
+                               Margin="0,0,20,0"
+                               VerticalAlignment="Bottom"
+                               IsHitTestVisible="False"
+                               Opacity="0">
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Offset="0" Color="#00000000" />
+                                <GradientStop Offset="1" Color="#FF000000" />
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+
+                    <!-- Footer ================================================================= -->
+                    <Grid Grid.Row="3" Margin="24,10,24,20">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource Button.Capsule}"
+                                    Command="{Binding SaveCommand}"
+                                    Margin="0,0,6,0"
+                                    ToolTip="Save word (Ctrl+S)"
+                                    AutomationProperties.Name="Save word"
+                                    Visibility="{Binding HasResult, Converter={StaticResource BoolToVisible}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="SaveGlyph"
+                                               Text="&#xE734;"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,6,0" />
+                                    <TextBlock x:Name="SaveLabel" Text="Save" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource Button.Capsule}"
+                                    Command="{Binding CopyCommand}"
+                                    Margin="0,0,6,0"
+                                    ToolTip="Copy meanings (Ctrl+C)"
+                                    AutomationProperties.Name="Copy meanings"
+                                    Visibility="{Binding HasResult, Converter={StaticResource BoolToVisible}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8C8;"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,6,0" />
+                                    <TextBlock Text="Copy" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource Button.Capsule}"
+                                    Command="{Binding OpenExternallyCommand}"
+                                    Content="Open on Fastdic"
+                                    ToolTip="Open on Fastdic (Ctrl+O)" />
                         </StackPanel>
-                    </StackPanel>
 
-                    <!-- Idle -->
-                    <StackPanel Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisible}}">
-                        <TextBlock Style="{StaticResource Text.Secondary}" TextWrapping="Wrap">
-                            Select an English word anywhere, then press the shortcut. Or just type above.
-                        </TextBlock>
-                    </StackPanel>
-
-                    <!-- Not found -->
-                    <StackPanel Visibility="{Binding ShowNotFound, Converter={StaticResource BoolToVisible}}">
-                        <TextBlock Text="{Binding ErrorTitle}"
-                                   Style="{StaticResource Text.Base}"
-                                   FontSize="13"
-                                   TextWrapping="Wrap" />
-                        <TextBlock Text="Check the spelling, edit the search above, or open it on Fastdic."
-                                   Style="{StaticResource Text.Muted}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,6,0,0" />
-                    </StackPanel>
-
-                    <!-- Error -->
-                    <StackPanel Visibility="{Binding ShowError, Converter={StaticResource BoolToVisible}}">
-                        <TextBlock Text="{Binding ErrorTitle}"
-                                   Style="{StaticResource Text.Base}"
-                                   FontSize="13"
-                                   TextWrapping="Wrap"
-                                   Foreground="{DynamicResource Brush.Danger}" />
-                        <TextBlock Text="{Binding ErrorDetail}"
-                                   Style="{StaticResource Text.Muted}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,6,0,0"
-                                   Visibility="{Binding HasErrorDetail, Converter={StaticResource BoolToVisible}}" />
-                        <Button Content="Retry"
-                                Style="{StaticResource Button.Pill}"
-                                HorizontalAlignment="Left"
-                                Margin="0,11,0,0"
-                                Command="{Binding RetryCommand}"
-                                Visibility="{Binding CanRetry, Converter={StaticResource BoolToVisible}}" />
-                    </StackPanel>
+                        <StackPanel HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding HasResult, Converter={StaticResource BoolToVisible}}">
+                            <TextBlock Text="Source: Fastdic"
+                                       Style="{StaticResource Text.Muted}"
+                                       HorizontalAlignment="Right" />
+                            <TextBlock Text="{Binding StatusNote}"
+                                       Style="{StaticResource Text.Muted}"
+                                       FontSize="10"
+                                       MaxWidth="130"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding StatusNote}"
+                                       HorizontalAlignment="Right"
+                                       Visibility="{Binding HasStatusNote, Converter={StaticResource BoolToVisible}}" />
+                        </StackPanel>
+                    </Grid>
                 </Grid>
-            </ScrollViewer>
-
-            <!-- Footer ==================================================================== -->
-            <Border Grid.Row="3"
-                    Background="{DynamicResource Brush.SurfaceSunken}"
-                    BorderBrush="{DynamicResource Brush.BorderSubtle}"
-                    BorderThickness="0,1,0,0"
-                    CornerRadius="0,0,13,13"
-                    Padding="10,8">
-                <Grid>
-                    <StackPanel Orientation="Horizontal">
-                        <Button x:Name="SaveButton"
-                                Style="{StaticResource Button.Pill}"
-                                Command="{Binding SaveCommand}"
-                                Margin="0,0,6,0"
-                                ToolTip="Save word (Ctrl+S)"
-                                AutomationProperties.Name="Save word">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Name="SaveGlyph"
-                                           Text="&#xE734;"
-                                           FontFamily="Segoe MDL2 Assets"
-                                           FontSize="11"
-                                           VerticalAlignment="Center"
-                                           Margin="0,0,5,0" />
-                                <TextBlock Text="Save" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-
-                        <Button Style="{StaticResource Button.Pill}"
-                                Command="{Binding CopyCommand}"
-                                Margin="0,0,6,0"
-                                ToolTip="Copy meanings (Ctrl+C)"
-                                AutomationProperties.Name="Copy meanings">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8C8;"
-                                           FontFamily="Segoe MDL2 Assets"
-                                           FontSize="11"
-                                           VerticalAlignment="Center"
-                                           Margin="0,0,5,0" />
-                                <TextBlock Text="Copy" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-
-                        <Button Style="{StaticResource Button.Pill}"
-                                Command="{Binding OpenExternallyCommand}"
-                                ToolTip="Open on Fastdic (Ctrl+O)"
-                                AutomationProperties.Name="Open on Fastdic">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Fastdic" VerticalAlignment="Center" />
-                                <TextBlock Text="&#xE8A7;"
-                                           FontFamily="Segoe MDL2 Assets"
-                                           FontSize="9"
-                                           VerticalAlignment="Center"
-                                           Margin="5,0,0,0" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-
-                    <TextBlock Text="Source: Fastdic"
-                               Style="{StaticResource Text.Muted}"
-                               FontSize="10"
-                               HorizontalAlignment="Right"
-                               VerticalAlignment="Center" />
-                </Grid>
-            </Border>
-        </Grid>
-    </Border>
+            </Grid>
+        </views:NotchSurface>
+    </Grid>
 </Window>
