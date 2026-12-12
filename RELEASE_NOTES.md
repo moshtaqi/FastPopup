@@ -1,9 +1,8 @@
 # FastPopup 0.3.1
 
 - Fixed Alt+D opening an empty popup although a word was selected, in Firefox and other apps where the
-  word has to be copied. There were two causes. Letting go of Alt moved
-  some apps to their menu before the copy arrived, and after one such lookup FastPopup itself blocked
-  the next copy.
+  word has to be copied. There were two causes. Letting go of Alt moved some apps to their menu before
+  the copy arrived, and after one such lookup FastPopup itself blocked the next copy.
 - Highlighted words are also found on pages that keep focus in an empty field, as Google Docs does.
 - Holding the shortcut down no longer risks typing a letter into the app you are in.
 

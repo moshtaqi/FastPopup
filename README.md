@@ -29,8 +29,9 @@ End users need neither the SDK nor .NET installed: the release build is self-con
 
 ## Install
 
-There is no published release yet, so for now you [build it](#development). The installer installs to your user profile, adds a Start Menu
-entry and registers a normal uninstall entry. Settings and saved words survive an update.
+There is no ready-made download yet, so for now you [build it](#development). The installer puts the
+app in your user profile, adds a Start Menu entry and registers a normal uninstall entry. Settings and
+saved words survive an update.
 
 The installer is not code-signed, so Windows SmartScreen will warn about it.
 
@@ -83,8 +84,8 @@ Two strategies, tried in order.
    compatibility path for applications that expose nothing to UI Automation.
 
 When the second path runs, your clipboard is saved in every format that can be preserved and put
-back afterwards. If it holds something that cannot be put back, FastPopup does not copy at all. If another program writes to the clipboard in the meantime, that newer
-content is left alone rather than being overwritten with the snapshot.
+back afterwards. If it holds something that cannot be put back, FastPopup does not copy at all. If
+another program writes to the clipboard in the meantime, that newer content is left alone.
 
 You can force one strategy in Settings if you prefer.
 
