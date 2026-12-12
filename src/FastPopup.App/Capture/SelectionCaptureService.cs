@@ -17,7 +17,7 @@ internal sealed class SelectionCaptureService : IDisposable
     private static readonly TimeSpan UiAutomationTimeout = TimeSpan.FromMilliseconds(250);
 
     /// <summary>Covers the copy round trip plus the snapshot and restore either side of it.</summary>
-    private static readonly TimeSpan ClipboardTimeout = TimeSpan.FromMilliseconds(900);
+    private static readonly TimeSpan ClipboardTimeout = TimeSpan.FromMilliseconds(1600);
 
     // Separate apartments on purpose. UI Automation can block on an unresponsive application, and
     // if it shared a thread with the clipboard strategy it would take the fallback down with it.
@@ -51,7 +51,7 @@ internal sealed class SelectionCaptureService : IDisposable
 
             // A working control that simply had nothing selected is a definitive answer. Sending a
             // copy anyway would disturb the clipboard for no reason.
-            if (result.Status == CaptureStatus.NoSelection && settings.CaptureMethod == Core.Settings.CaptureMethod.Auto)
+            if (result.Status == CaptureStatus.NoSelection && !result.WorthCopying && settings.CaptureMethod == Core.Settings.CaptureMethod.Auto)
                 return result with { Duration = stopwatch.Elapsed };
         }
 

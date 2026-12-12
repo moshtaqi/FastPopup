@@ -34,9 +34,6 @@ internal static class ClipboardGuard
     private const int RetryAttempts = 6;
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(20);
 
-    /// <summary>How long to wait for the target application to answer the copy.</summary>
-    private static readonly TimeSpan CopyTimeout = TimeSpan.FromMilliseconds(450);
-
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(12);
 
     /// <summary>
@@ -96,7 +93,7 @@ internal static class ClipboardGuard
             catch (Exception ex) when (ex is COMException or ExternalException)
             {
                 // Another process holds the clipboard open. Give it a moment.
-                Thread.Sleep(RetryDelay);
+                StaExecutor.Wait(RetryDelay);
             }
         }
 
@@ -107,16 +104,16 @@ internal static class ClipboardGuard
     /// Waits for the clipboard sequence number to move past <paramref name="before"/>, which is how
     /// we know the target application actually answered the copy rather than ignoring it.
     /// </summary>
-    public static bool WaitForChange(uint before)
+    public static bool WaitForChange(uint before, TimeSpan timeout)
     {
         var stopwatch = Stopwatch.StartNew();
 
-        while (stopwatch.Elapsed < CopyTimeout)
+        while (stopwatch.Elapsed < timeout)
         {
             if (GetClipboardSequenceNumber() != before)
                 return true;
 
-            Thread.Sleep(PollInterval);
+            StaExecutor.Wait(PollInterval);
         }
 
         return false;
@@ -137,7 +134,7 @@ internal static class ClipboardGuard
             }
             catch (Exception ex) when (ex is COMException or ExternalException)
             {
-                Thread.Sleep(RetryDelay);
+                StaExecutor.Wait(RetryDelay);
             }
         }
 
@@ -174,7 +171,7 @@ internal static class ClipboardGuard
             }
             catch (Exception ex) when (ex is COMException or ExternalException)
             {
-                Thread.Sleep(RetryDelay);
+                StaExecutor.Wait(RetryDelay);
             }
         }
 

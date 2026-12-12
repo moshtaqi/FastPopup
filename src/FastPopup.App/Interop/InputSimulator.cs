@@ -5,8 +5,8 @@ namespace FastPopup.App.Interop;
 /// <summary>
 /// Synthesises the copy keystroke used by the clipboard capture strategy.
 ///
-/// This is the only place the app generates input, it only ever sends Ctrl+C, and every event is
-/// tagged with <see cref="NativeMethods.FastPopupInputSignature"/>. There is no hook, no logging
+/// This is the only place the app generates input. It sends Ctrl+C and one unassigned key, and every
+/// event is tagged with <see cref="NativeMethods.FastPopupInputSignature"/>. There is no hook, no logging
 /// and no reading of keystrokes anywhere in the app.
 /// </summary>
 internal static class InputSimulator
@@ -15,27 +15,54 @@ internal static class InputSimulator
     private static readonly int[] ConflictingModifiers = [VK_MENU, VK_SHIFT, VK_LWIN, VK_RWIN, VK_CONTROL];
 
     /// <summary>
+    /// Stops the source application from opening its menu when Alt or Win is let go.
+    ///
+    /// Windows swallows the D of Alt+D, so the application sees Alt pressed and released on its own,
+    /// which means "go to the menu bar". Firefox and many others move focus there, the selection is
+    /// no longer the target, and the copy that follows reaches nothing. Any other key in between
+    /// cancels that, and this one does nothing anywhere.
+    /// </summary>
+    public static void MaskMenuKeys()
+    {
+        if (!IsKeyDown(VK_MENU) && !IsKeyDown(VK_LWIN) && !IsKeyDown(VK_RWIN)) return;
+
+        INPUT[] mask = [Key(VK_UNASSIGNED, down: true), Key(VK_UNASSIGNED, down: false)];
+        SendInput((uint)mask.Length, mask, System.Runtime.InteropServices.Marshal.SizeOf<INPUT>());
+    }
+
+    /// <summary>Waits briefly for the shortcut to be let go, so that the copy needs no workaround.</summary>
+    public static void WaitForModifierRelease(TimeSpan limit)
+    {
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        while (stopwatch.Elapsed < limit && ConflictingModifiers.Any(IsKeyDown)) StaExecutor.Wait(TimeSpan.FromMilliseconds(8));
+    }
+
+    /// <summary>
     /// Sends Ctrl+C to whichever window has focus.
     ///
-    /// The shortcut that triggered capture is almost always still physically held, so Alt, Shift
-    /// and Win are released first. Without that, a default binding of Alt+D would deliver
-    /// Ctrl+Alt+C to the source application and copy nothing.
+    /// Modifiers that are still held are released for the copy and pressed again straight after it.
+    /// Without the release, Alt+D would deliver Ctrl+Alt+C and copy nothing. Without the second
+    /// press, the D that is still held would start typing itself over the user's selection.
     /// </summary>
     public static bool SendCopy()
     {
-        var events = new List<INPUT>(10);
+        var events = new List<INPUT>(16);
+        var held = ConflictingModifiers.Where(IsKeyDown).ToArray();
 
-        // Release anything held that would combine with the copy.
-        foreach (var modifier in ConflictingModifiers)
-        {
-            if (IsKeyDown(modifier))
-                events.Add(Key(modifier, down: false));
-        }
+        foreach (var modifier in held) events.Add(Key(modifier, down: false));
 
         events.Add(Key(VK_CONTROL, down: true));
         events.Add(Key(VK_C, down: true));
         events.Add(Key(VK_C, down: false));
         events.Add(Key(VK_CONTROL, down: false));
+
+        foreach (var modifier in held) events.Add(Key(modifier, down: true));
+
+        if (held.Length > 0)
+        {
+            events.Add(Key(VK_UNASSIGNED, down: true));
+            events.Add(Key(VK_UNASSIGNED, down: false));
+        }
 
         var buffer = events.ToArray();
         var sent = SendInput((uint)buffer.Length, buffer, System.Runtime.InteropServices.Marshal.SizeOf<INPUT>());

@@ -31,6 +31,12 @@ public sealed record CaptureResult
 
     public TimeSpan Duration { get; init; }
 
+    /// <summary>
+    /// True when a browser's focused field reported no selection. The highlighted text may still be
+    /// elsewhere on the page: Google Docs draws its own text and keeps focus in an empty field.
+    /// </summary>
+    public bool WorthCopying { get; init; }
+
     /// <summary>Technical detail for the log only; never shown to the user verbatim.</summary>
     public string? Diagnostic { get; init; }
 

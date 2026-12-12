@@ -54,7 +54,7 @@ public partial class App : Application
     private CancellationTokenSource? _captureCancellation;
 
     public static string Version =>
-        Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.3.0";
+        Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.3.1";
 
     protected override void OnStartup(StartupEventArgs e)
     {

@@ -43,6 +43,16 @@ internal sealed class StaExecutor : IDisposable
         }
     }
 
+    /// <summary>
+    /// Pauses while still answering other programs. Use this instead of <see cref="Thread.Sleep(int)"/>.
+    ///
+    /// Putting the user's clipboard back makes this thread the clipboard's owner, and Windows asks the
+    /// owner's permission, synchronously, before anyone else may copy. A sleeping thread cannot answer,
+    /// so the application being copied from froze for exactly as long as we waited for it, and every
+    /// second lookup failed. <see cref="Thread.Join(TimeSpan)"/> keeps answering on an STA thread.
+    /// </summary>
+    public static void Wait(TimeSpan time) => Thread.CurrentThread.Join(time);
+
     public Task<T> RunAsync<T>(Func<T> work)
     {
         var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);

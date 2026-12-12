@@ -127,6 +127,9 @@ internal static class NativeMethods
     internal const int VK_RWIN = 0x5C;
     internal const int VK_C = 0x43;
 
+    /// <summary>A key code no keyboard and no application uses.</summary>
+    internal const int VK_UNASSIGNED = 0xE8;
+
     internal const uint MOD_ALT = 0x0001;
     internal const uint MOD_CONTROL = 0x0002;
     internal const uint MOD_SHIFT = 0x0004;

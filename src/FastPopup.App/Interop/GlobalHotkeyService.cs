@@ -85,6 +85,10 @@ internal sealed class GlobalHotkeyService : IDisposable
             return nint.Zero;
 
         handled = true;
+
+        // Before anything else, while Alt is still down.
+        InputSimulator.MaskMenuKeys();
+
         Pressed?.Invoke(this, EventArgs.Empty);
         return nint.Zero;
     }

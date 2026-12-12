@@ -88,7 +88,7 @@ internal sealed class UiAutomationCapture : ISelectionCapture
         }
 
         if (selection.Length == 0)
-            return CaptureResult.None(SelectionSource.UiAutomation);
+            return Nothing(focused);
 
         // A multi-range selection (column select) is joined with spaces rather than dropped.
         var parts = new List<string>(selection.Length);
@@ -109,13 +109,39 @@ internal sealed class UiAutomationCapture : ISelectionCapture
         var joined = string.Join(' ', parts).Trim();
 
         return joined.Length == 0
-            ? CaptureResult.None(SelectionSource.UiAutomation)
+            ? Nothing(focused)
             : new CaptureResult
             {
                 Status = CaptureStatus.Captured,
                 Text = joined,
                 Source = SelectionSource.UiAutomation,
             };
+    }
+
+    private static readonly HashSet<string> Browsers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "arc", "chromium",
+    };
+
+    /// <summary>
+    /// Only browsers get a second chance. Elsewhere an empty selection is believed, because Ctrl+C
+    /// with nothing selected copies the whole line in a code editor and stops the program in a terminal.
+    /// </summary>
+    private static CaptureResult Nothing(AutomationElement focused)
+    {
+        var browser = false;
+
+        try
+        {
+            using var process = Process.GetProcessById(focused.Current.ProcessId);
+            browser = Browsers.Contains(process.ProcessName);
+        }
+        catch (Exception)
+        {
+            // The process ended or will not be inspected. Believe the empty selection.
+        }
+
+        return CaptureResult.None(SelectionSource.UiAutomation) with { WorthCopying = browser };
     }
 
     private static bool IsPassword(AutomationElement element)

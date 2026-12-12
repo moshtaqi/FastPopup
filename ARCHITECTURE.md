@@ -82,6 +82,21 @@ Alt is down delivers `Ctrl+Alt+C`, so the default `Alt+D` binding would copy not
 `InputSimulator` synthesises key-up for Alt, Shift, Win and Ctrl first, then sends a clean
 `Ctrl+C`. On a partial send it releases Ctrl explicitly rather than risk leaving it stuck down.
 
+### Alt is never released on its own
+
+Windows swallows the D of Alt+D, so the source application would see Alt pressed and released alone,
+which means "go to the menu bar". Firefox does exactly that, and the simulated copy then reaches the
+menu instead of the page. `InputSimulator.MaskMenuKeys` sends one unassigned key as soon as the shortcut
+arrives, which cancels it. The copy then waits up to 300 ms for the shortcut to be let go, and is sent a
+second time if the first is not answered.
+
+### Waiting must not mean not answering
+
+Restoring the clipboard makes FastPopup its owner, and Windows asks the owner synchronously before
+another program may copy. While the capture thread slept waiting for that copy, it could not answer, so
+the two waited for each other and every second lookup failed. Waits on the capture threads go through
+`StaExecutor.Wait`, which keeps answering.
+
 ### Never overwrite a newer clipboard
 
 `ClipboardGuard` snapshots every format it can round-trip, not just text, so copying a spreadsheet
@@ -95,7 +110,7 @@ that cannot be put back, the copy is never sent.
 
 UI Automation can block on an unresponsive application. It runs on its own STA thread, separate
 from the clipboard strategy's, so a hang in one cannot take the fallback down with it. Both are
-wrapped in timeouts, 250 ms and 900 ms, and neither runs on the dispatcher, so the overlay stays
+wrapped in timeouts, 250 ms and 1.6 s, and neither runs on the dispatcher, so the overlay stays
 responsive regardless.
 
 ### Position in physical pixels
