@@ -10,6 +10,9 @@ using static FastPopup.App.Interop.NativeMethods;
 
 namespace FastPopup.App.Views;
 
+/// <summary>Which way Alt+Up and Alt+Down move through recent lookups.</summary>
+public enum HistoryStep { Older, Newer }
+
 /// <summary>
 /// The popup itself. Borderless, always on top, absent from the taskbar and from Alt+Tab, and
 /// positioned by <see cref="OverlayPositioner"/> rather than by WPF so that multi-monitor and
@@ -40,7 +43,7 @@ public partial class OverlayWindow : Window
     }
 
     /// <summary>Raised for Alt+Up and Alt+Down so the app can walk the lookup history.</summary>
-    public event EventHandler<int>? HistoryStepRequested;
+    public event EventHandler<HistoryStep>? HistoryStepRequested;
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -168,14 +171,18 @@ public partial class OverlayWindow : Window
         var control = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         var alt = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt);
 
-        switch (e.Key)
+        // With Alt held, WPF reports Key.System and puts the real key in SystemKey.
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+
+        switch (key)
         {
             case Key.Escape:
                 e.Handled = true;
                 HideOverlay();
                 return;
 
-            case Key.Enter:
+            // On a button, Enter presses that button.
+            case Key.Enter when SearchBox.IsKeyboardFocusWithin || Keyboard.FocusedElement is not System.Windows.Controls.Primitives.ButtonBase:
                 e.Handled = true;
                 _ = _viewModel.SearchAsync();
                 return;
@@ -213,18 +220,18 @@ public partial class OverlayWindow : Window
 
             case Key.Up when alt:
                 e.Handled = true;
-                HistoryStepRequested?.Invoke(this, -1);
+                HistoryStepRequested?.Invoke(this, HistoryStep.Older);
                 return;
 
             case Key.Down when alt:
                 e.Handled = true;
-                HistoryStepRequested?.Invoke(this, 1);
+                HistoryStepRequested?.Invoke(this, HistoryStep.Newer);
                 return;
         }
 
         // Typing anywhere in the overlay should land in the search box, so a captured word can be
         // replaced without reaching for the mouse.
-        if (!SearchBox.IsKeyboardFocusWithin && !control && !alt && IsTextEntryKey(e.Key))
+        if (!SearchBox.IsKeyboardFocusWithin && !control && !alt && IsTextEntryKey(key))
         {
             SearchBox.Focus();
             SearchBox.SelectAll();

@@ -24,8 +24,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Real pages captured from Fastdic. Parser tests run entirely offline against these, so a
-         provider redesign shows up as a failing test rather than as a broken release. -->
+    <!-- Small hand-written pages in the shape of a Fastdic word page, so the parser tests need no
+         network and the repository carries none of the site's content. -->
     <None Include="..\..\fixtures\**\*" LinkBase="fixtures" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

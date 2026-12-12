@@ -15,7 +15,6 @@ public class SettingsTests
         Assert.True(settings.HistoryEnabled);
         Assert.True(settings.CacheEnabled);
         Assert.Equal(CaptureMethod.Auto, settings.CaptureMethod);
-        Assert.False(settings.PlayAudioAutomatically);
 
         // Startup registration is opt-in: the first-run window asks before writing the Run key.
         Assert.False(settings.StartWithWindows);

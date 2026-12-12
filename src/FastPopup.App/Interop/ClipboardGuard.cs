@@ -16,7 +16,8 @@ internal sealed class ClipboardSnapshot
     /// <summary>False when the clipboard could not be read at all, in which case nothing is restored.</summary>
     public bool Readable { get; init; }
 
-    public bool WasEmpty => Readable && Formats.Count == 0;
+    /// <summary>True when the clipboard held something, but nothing this app is able to put back.</summary>
+    public bool WouldBeLost { get; init; }
 }
 
 /// <summary>
@@ -64,7 +65,9 @@ internal static class ClipboardGuard
                 var copy = new DataObject();
                 var kept = new List<string>();
 
-                foreach (var format in source.GetFormats(autoConvert: false))
+                var offered = source.GetFormats(autoConvert: false);
+
+                foreach (var format in offered)
                 {
                     if (UnsupportedFormats.Contains(format)) continue;
 
@@ -82,7 +85,13 @@ internal static class ClipboardGuard
                     }
                 }
 
-                return new ClipboardSnapshot { Data = kept.Count > 0 ? copy : null, Formats = kept, Readable = true };
+                return new ClipboardSnapshot
+                {
+                    Data = kept.Count > 0 ? copy : null,
+                    Formats = kept,
+                    Readable = true,
+                    WouldBeLost = offered.Length > 0 && kept.Count == 0,
+                };
             }
             catch (Exception ex) when (ex is COMException or ExternalException)
             {
@@ -151,7 +160,7 @@ internal static class ClipboardGuard
         {
             try
             {
-                if (snapshot.WasEmpty || snapshot.Data is null)
+                if (snapshot.Data is null)
                 {
                     Clipboard.Clear();
                 }

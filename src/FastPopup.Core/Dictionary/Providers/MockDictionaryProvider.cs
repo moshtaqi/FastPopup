@@ -39,8 +39,8 @@ public sealed class MockDictionaryProvider : IDictionaryProvider
         SourceUrl = BuildPublicUrl(query).ToString(),
         Phonetics =
         [
-            new Phonetic { Region = "US", Ipa = "ˈkɑːnt̬əmpleɪt" },
-            new Phonetic { Region = "UK", Ipa = "ˈkɒntəmpleɪt" },
+            new Phonetic { Region = "US", Ipa = "ˈkɑːntəmpleɪt", AudioUrl = "https://cdn.fastdic.com/sample-us.mp3" },
+            new Phonetic { Region = "UK", Ipa = "ˈkɒntəmpleɪt", AudioUrl = "https://cdn.fastdic.com/sample-uk.mp3" },
         ],
         Forms = [new WordForm("گذشته‌ی ساده", query + "d")],
         Synonyms = ["consider", "ponder", "reflect upon", "deliberate"],
@@ -53,11 +53,11 @@ public sealed class MockDictionaryProvider : IDictionaryProvider
                 [
                     new Sense
                     {
-                        MeaningFa = "تعمق کردن، ژرف‌اندیشی کردن، تأمل کردن",
+                        MeaningFa = "تأمل کردن، به فکر فرو رفتن",
                         CefrLevel = "C1",
-                        Examples = [new Example("He spent hours contemplating the creation.", "او ساعت‌ها درباره‌ی خلقت تعمق می‌کرد.")],
+                        Examples = [new Example("We sat by the lake and contemplated in silence.", "کنار دریاچه نشستیم و در سکوت به فکر فرو رفتیم.")],
                     },
-                    new Sense { MeaningFa = "بی‌نتیجه ماندن، می‌تواند ادامه یابد" },
+                    new Sense { MeaningFa = "موضوعی را سبک‌سنگین کردن، درباره‌ی چیزی اندیشیدن" },
                 ],
             },
             new MeaningGroup
@@ -67,9 +67,9 @@ public sealed class MockDictionaryProvider : IDictionaryProvider
                 [
                     new Sense
                     {
-                        MeaningFa = "در فکر چیزی بودن، در نظر داشتن، قصد داشتن",
+                        MeaningFa = "به انجام کاری فکر کردن",
                         Notes = ["transitive"],
-                        Examples = [new Example("He is contemplating a trip to Shiraz.", "او در فکر سفر به شیراز است.")],
+                        Examples = [new Example("My sister contemplates a move every spring.", "خواهرم هر بهار به اسباب‌کشی فکر می‌کند.")],
                     },
                 ],
             },

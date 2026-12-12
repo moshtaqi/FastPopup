@@ -23,12 +23,12 @@ public static class QueryNormalizer
     /// </summary>
     private static readonly char[] InvisibleJunk =
     [
-        '​', // zero width space
-        '‎', // left-to-right mark
-        '‏', // right-to-left mark
-        '⁠', // word joiner
-        '﻿', // byte order mark
-        '­', // soft hyphen
+        '\u200B', // zero width space
+        '\u200E', // left-to-right mark
+        '\u200F', // right-to-left mark
+        '\u2060', // word joiner
+        '\uFEFF', // byte order mark
+        '\u00AD', // soft hyphen
     ];
 
     /// <summary>

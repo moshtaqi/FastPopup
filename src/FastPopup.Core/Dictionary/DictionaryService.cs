@@ -70,7 +70,9 @@ public sealed class DictionaryService
 
     public Uri BuildPublicUrl(string query) => _provider.BuildPublicUrl(query);
 
-    public async Task<LookupResult> LookupAsync(string rawQuery, bool forceRefresh = false, CancellationToken ct = default)
+    /// <param name="record">False when walking back through history, which must not add to it.</param>
+    public async Task<LookupResult> LookupAsync(
+        string rawQuery, bool forceRefresh = false, CancellationToken ct = default, bool record = true)
     {
         var stopwatch = Stopwatch.StartNew();
         var normalized = QueryNormalizer.Normalize(rawQuery);
@@ -87,12 +89,16 @@ public sealed class DictionaryService
         }
 
         var settings = _settings();
+        var recordHistory = record && settings.HistoryEnabled;
         var key = normalized.CacheKey;
 
         if (!forceRefresh)
         {
             if (_memory.TryGet(key) is { } hot)
+            {
+                RecordHistory(recordHistory, settings, normalized.Display, successful: true);
                 return Succeed(hot, normalized.Display, fromCache: true, stopwatch);
+            }
 
             if (_notFound.TryGetValue(key, out var markedAt) && DateTimeOffset.UtcNow - markedAt < NegativeCacheTtl)
             {
@@ -109,6 +115,7 @@ public sealed class DictionaryService
             if (settings.CacheEnabled && _cache?.TryGet(_provider.Name, key) is { IsExpired: false } fresh)
             {
                 _memory.Set(key, fresh.Entry);
+                RecordHistory(recordHistory, settings, normalized.Display, successful: true);
                 return Succeed(fresh.Entry, normalized.Display, fromCache: true, stopwatch);
             }
         }
@@ -121,7 +128,7 @@ public sealed class DictionaryService
             _memory.Set(key, entry);
             _notFound.TryRemove(key, out _);
 
-            RecordHistory(settings, normalized.Display, successful: true);
+            RecordHistory(recordHistory, settings, normalized.Display, successful: true);
             return Succeed(entry, normalized.Display, fromCache: false, stopwatch);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -133,7 +140,7 @@ public sealed class DictionaryService
             if (ex.Kind == ProviderErrorKind.NotFound)
             {
                 _notFound[key] = DateTimeOffset.UtcNow;
-                RecordHistory(settings, normalized.Display, successful: false);
+                RecordHistory(recordHistory, settings, normalized.Display, successful: false);
 
                 return new LookupResult
                 {
@@ -147,7 +154,7 @@ public sealed class DictionaryService
             // The provider is unreachable or broken. A stale copy beats an error screen.
             if (settings.CacheEnabled && _cache?.TryGet(_provider.Name, key) is { } stale)
             {
-                RecordHistory(settings, normalized.Display, successful: false);
+                RecordHistory(recordHistory, settings, normalized.Display, successful: false);
 
                 return new LookupResult
                 {
@@ -160,7 +167,7 @@ public sealed class DictionaryService
                 };
             }
 
-            RecordHistory(settings, normalized.Display, successful: false);
+            RecordHistory(recordHistory, settings, normalized.Display, successful: false);
 
             return new LookupResult
             {
@@ -221,9 +228,9 @@ public sealed class DictionaryService
         return await _provider.LookupAsync(display, ct).ConfigureAwait(false);
     }
 
-    private void RecordHistory(AppSettings settings, string query, bool successful)
+    private void RecordHistory(bool enabled, AppSettings settings, string query, bool successful)
     {
-        if (!settings.HistoryEnabled || _history is null) return;
+        if (!enabled || _history is null) return;
 
         try
         {

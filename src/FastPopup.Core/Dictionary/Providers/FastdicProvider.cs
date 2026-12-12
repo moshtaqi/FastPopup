@@ -72,7 +72,9 @@ public sealed class FastdicProvider : IDictionaryProvider
 
         try
         {
-            response = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            // The whole page is read here, not just the headers, because HttpClient's timeout and
+            // size limit only cover the part of the download that happens inside this call.
+            response = await _http.GetAsync(url, ct).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

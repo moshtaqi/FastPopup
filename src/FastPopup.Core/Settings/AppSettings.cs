@@ -43,8 +43,6 @@ public sealed record AppSettings
 
     public Pronunciation PreferredPronunciation { get; init; } = Pronunciation.US;
 
-    public bool PlayAudioAutomatically { get; init; }
-
     public bool ShowPartsOfSpeech { get; init; } = true;
 
     public bool ShowPhonetics { get; init; } = true;

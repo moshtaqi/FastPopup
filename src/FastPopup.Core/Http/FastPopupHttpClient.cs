@@ -15,6 +15,9 @@ public static class FastPopupHttpClient
     private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(8);
 
+    /// <summary>Word pages are under 0.5 MB. Anything far larger is not a dictionary page.</summary>
+    private const int MaxPageBytes = 4 * 1024 * 1024;
+
     public static HttpClient Create(string version)
     {
         var handler = new SocketsHttpHandler
@@ -28,11 +31,15 @@ public static class FastPopupHttpClient
             // Certificate validation is left at the .NET default on purpose. Never relax it.
         };
 
-        var client = new HttpClient(handler) { Timeout = RequestTimeout };
+        var client = new HttpClient(handler) 
+        {
+            Timeout = RequestTimeout,
+            MaxResponseContentBufferSize = MaxPageBytes,
+        };
 
         client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue(ProductName, version));
         client.DefaultRequestHeaders.UserAgent.Add(
-            new ProductInfoHeaderValue("(+https://github.com/fastpopup; independent dictionary utility)"));
+            new ProductInfoHeaderValue("(independent dictionary utility)"));
         client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("fa,en;q=0.8");
 
         return client;

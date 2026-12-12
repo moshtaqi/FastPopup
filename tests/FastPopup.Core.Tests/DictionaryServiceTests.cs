@@ -234,4 +234,30 @@ public class DictionaryServiceTests
         Assert.Equal(ProviderErrorKind.InvalidQuery, result.Error!.Kind);
         Assert.Equal(0, provider.Calls);
     }
+
+    [Fact]
+    public async Task A_word_answered_from_the_cache_still_goes_into_history()
+    {
+        var (service, _, database) = Build();
+        using var _db = database;
+
+        await service.LookupAsync("record");
+        await service.LookupAsync("lake");
+        await service.LookupAsync("record");
+
+        Assert.Equal(["record", "lake", "record"], new HistoryStore(database).Recent().Select(h => h.Query));
+    }
+
+    [Fact]
+    public async Task Stepping_through_history_does_not_add_to_it()
+    {
+        var (service, _, database) = Build();
+        using var _db = database;
+
+        await service.LookupAsync("record");
+        await service.LookupAsync("lake");
+        await service.LookupAsync("record", record: false);
+
+        Assert.Equal(["lake", "record"], new HistoryStore(database).Recent().Select(h => h.Query));
+    }
 }

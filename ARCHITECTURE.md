@@ -88,7 +88,8 @@ Alt is down delivers `Ctrl+Alt+C`, so the default `Alt+D` binding would copy not
 range and then looking up a word does not quietly downgrade the clipboard to plain text. The
 restore is gated on the clipboard sequence number: if anything wrote after our copy, that content
 wins and the snapshot is discarded. If the sequence number never moved, nothing was copied, so
-there is nothing to restore and the clipboard is left untouched.
+there is nothing to restore and the clipboard is left untouched. If the clipboard holds only things
+that cannot be put back, the copy is never sent.
 
 ### Two apartments for capture
 
@@ -182,10 +183,12 @@ file cannot put the app into an unusable state.
 
 ## Testing
 
-73 tests, all offline.
+85 tests. 84 run offline; one optional test makes a real lookup.
 
-- **Parser** against real captured Fastdic pages in `fixtures/fastdic/`. These are the early warning
-  for a provider redesign.
+- **Parser** against hand-written pages in Fastdic's layout, in `fixtures/fastdic/`. The optional live
+  test is the early warning for a redesign.
+- **Provider**: stalled pages, unknown words, rate limits and retries.
+- **History trail**: where Alt+Up and Alt+Down go.
 - **Normalisation**, including that the zero-width non-joiner survives, since it is a real
   letter-joining control in Persian rather than junk to strip.
 - **Service**: cache hit and miss, stale fallback, not-found kept distinct from error, shared

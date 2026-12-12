@@ -124,6 +124,9 @@ public sealed class OverlayViewModel : ObservableObject
     public event EventHandler? CloseRequested;
     public event EventHandler<PhoneticView>? PlayRequested;
 
+    /// <summary>Raised once a lookup is on screen. True when it came from stepping through history.</summary>
+    public event EventHandler<bool>? ResultShown;
+
     /// <summary>Raised after content changes so the window can resize and stay on screen.</summary>
     public event EventHandler? ContentChanged;
 
@@ -270,7 +273,7 @@ public sealed class OverlayViewModel : ObservableObject
         IsBusy = true;
     }
 
-    public async Task SearchAsync(bool force = false)
+    public async Task SearchAsync(bool force = false, bool fromHistory = false)
     {
         _debounce.Stop();
 
@@ -296,7 +299,7 @@ public sealed class OverlayViewModel : ObservableObject
 
         try
         {
-            result = await _dictionary.LookupAsync(query, force, cancellation.Token).ConfigureAwait(true);
+            result = await _dictionary.LookupAsync(query, force, cancellation.Token, record: !fromHistory).ConfigureAwait(true);
         }
         catch (OperationCanceledException)
         {
@@ -317,6 +320,7 @@ public sealed class OverlayViewModel : ObservableObject
         if (Interlocked.Read(ref _requestId) != id) return;
 
         Apply(result);
+        ResultShown?.Invoke(this, fromHistory);
     }
 
     private void Apply(LookupResult result)

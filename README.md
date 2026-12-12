@@ -11,7 +11,9 @@ SELECT WORD  →  Alt+D  →  PERSIAN MEANING
 
 FastPopup runs in the notification area and stays out of the way until you need it.
 
-![The FastPopup overlay showing the Persian meanings of "inconclusive"](docs/screenshots/overlay.png)
+![The word "contemplate" selected in a sentence, and the popup with its Persian meanings in dark and light](docs/screenshots/overlay.png)
+
+*The popup follows the Windows light or dark setting. The text in this picture is sample data, not Fastdic content.*
 
 ---
 
@@ -27,10 +29,10 @@ End users need neither the SDK nor .NET installed: the release build is self-con
 
 ## Install
 
-Run `FastPopup-Setup.exe` from the release. It installs to your user profile, adds a Start Menu
+There is no published release yet, so for now you [build it](#development). The installer installs to your user profile, adds a Start Menu
 entry and registers a normal uninstall entry. Settings and saved words survive an update.
 
-Or run the portable build: unzip and start `FastPopup.exe`.
+The installer is not code-signed, so Windows SmartScreen will warn about it.
 
 ---
 
@@ -68,12 +70,12 @@ Two strategies, tried in order.
 
 1. **UI Automation** reads the selection directly from the focused control. Nothing is copied and
    your clipboard is never touched. This works in Chrome, Edge, Firefox, Notepad, Word, VS Code
-   and most standard controls, and usually answers in under 50 ms.
+   and most standard controls, usually in well under a tenth of a second.
 2. **Simulated copy** sends `Ctrl+C` and watches the clipboard sequence number. This is the
    compatibility path for applications that expose nothing to UI Automation.
 
-When the second path runs, your clipboard is snapshotted across every format it can preserve and
-put back afterwards. If another program writes to the clipboard in the meantime, that newer
+When the second path runs, your clipboard is saved in every format that can be preserved and put
+back afterwards. If it holds something that cannot be put back, FastPopup does not copy at all. If another program writes to the clipboard in the meantime, that newer
 content is left alone rather than being overwritten with the snapshot.
 
 You can force one strategy in Settings if you prefer.
@@ -87,7 +89,7 @@ You can force one strategy in Settings if you prefer.
   capture will not work there. Type the word into the popup instead.
 - **Canvas-drawn and custom controls.** Some applications draw their own text with no accessibility
   surface and no copy support. Nothing can read a selection there.
-- **Password fields.** Never captured, by design.
+- **Password fields.** Recognised and skipped, by design.
 - **Images and scanned PDFs.** There is no OCR. Text has to be selectable.
 - **Phrases.** Fastdic answers best for single words. Longer phrases may return no dictionary
   entry, and FastPopup says so rather than silently routing you to a paid translation service.
@@ -131,10 +133,22 @@ Run the tests:
 dotnet test
 ```
 
-Run against canned data, without touching the network:
+Run against sample data, without touching the network (Debug builds only):
 
 ```bash
 dotnet run --project src/FastPopup.App -- --mock
+```
+
+Keep a development copy apart from an installed one, with its own settings, history and lock:
+
+```powershell
+$env:FASTPOPUP_HOME = "C:\some\folder"
+```
+
+Check that Fastdic's pages still look the way the parser expects. This makes one real request:
+
+```powershell
+$env:FASTPOPUP_LIVE = 1; dotnet test
 ```
 
 Verbose logging, which is the only mode that records query text:
@@ -161,7 +175,7 @@ iscc installer/FastPopup.iss
 src/FastPopup.Core/     Provider, parsing, cache, history, settings. No UI, no Windows API
 src/FastPopup.App/      WPF overlay, tray, hotkey, selection capture, Win32 interop
 tests/                  Unit and integration tests
-fixtures/fastdic/       Real captured pages, used by the parser tests offline
+fixtures/fastdic/       Small hand-written pages in Fastdic's layout, for the parser tests
 docs/                   Architecture and the Fastdic integration research record
 ```
 

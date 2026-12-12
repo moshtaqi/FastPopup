@@ -109,7 +109,7 @@
             SnapsToDevicePixels="True">
 
         <Border.Effect>
-            <DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.38" Color="#000000" />
+            <DropShadowEffect BlurRadius="11" ShadowDepth="2" Direction="270" Opacity="0.34" Color="#000000" />
         </Border.Effect>
 
         <Grid>

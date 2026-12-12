@@ -9,7 +9,7 @@
 
     <SolidColorBrush x:Key="Brush.Text"           Color="#16161B" />
     <SolidColorBrush x:Key="Brush.TextSecondary"  Color="#61616E" />
-    <SolidColorBrush x:Key="Brush.TextMuted"      Color="#8B8B98" />
+    <SolidColorBrush x:Key="Brush.TextMuted"      Color="#676774" />
 
     <SolidColorBrush x:Key="Brush.Meaning"        Color="#0E0E13" />
 

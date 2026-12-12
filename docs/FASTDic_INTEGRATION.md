@@ -3,6 +3,8 @@
 Research record for the `FastdicProvider`. Investigated on **2026-09-12** against the live public
 site using ordinary browser developer tools and plain HTTP requests.
 
+The parser was last checked against the live site on **2026-12-12**.
+
 Re-verify this document before changing the provider. Fastdic can change its pages at any time.
 
 ---
@@ -178,8 +180,9 @@ another server.
 | Setting | Value |
 |---|---|
 | Connect timeout | 3 s |
-| Total request timeout | 8 s |
-| Retries | Timeout, 502, 503, 504 only. Two attempts, 400 ms then 1200 ms |
+| Total request timeout | 8 s, covering the whole page and not only its headers |
+| Largest page accepted | 4 MB |
+| Retries | Timeouts, network errors and 5xx only. Up to two more attempts, 400 ms then 1200 ms |
 | Never retried | 400, 401, 403, 404, 410, 429 |
 | On 429 | `Retry-After` is read, a friendly message is shown, cached data is used |
 | Minimum interval between requests | 500 ms, so at most two lookups per second |
@@ -192,7 +195,7 @@ another server.
 The User-Agent identifies the app honestly rather than impersonating a browser:
 
 ```
-FastPopup/<version> (+https://github.com/fastpopup; independent dictionary utility)
+FastPopup/<version> (independent dictionary utility)
 ```
 
 ---
@@ -205,8 +208,9 @@ An HTTP 200 that yields neither a meaning block nor a JSON-LD term raises
 This is deliberate. Silently showing an empty result would be indistinguishable from "no entry",
 which would be a wrong answer rather than a visible failure.
 
-Fixtures under `fixtures/fastdic/` are real captured pages, and the parser tests run against them
-offline. A Fastdic redesign shows up as a failing test rather than as a broken release.
+Fixtures under `fixtures/fastdic/` are small hand-written pages that copy the layout and none of the
+content, so the normal tests run offline. `LiveSiteTests` makes one real lookup when
+`FASTPOPUP_LIVE=1` is set; run it before a release to find out whether Fastdic has changed.
 
 ---
 

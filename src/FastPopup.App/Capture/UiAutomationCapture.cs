@@ -64,6 +64,10 @@ internal sealed class UiAutomationCapture : ISelectionCapture
         if (focused is null)
             return CaptureResult.Failed(SelectionSource.UiAutomation, "No focused element.");
 
+        // Reported as "nothing selected", which also stops the simulated copy from being tried.
+        if (IsPassword(focused))
+            return CaptureResult.None(SelectionSource.UiAutomation, "Password field.");
+
         if (!TryGetTextPattern(focused, out var textPattern) || textPattern is null)
             return CaptureResult.Failed(SelectionSource.UiAutomation, "Focused element exposes no TextPattern.");
 
@@ -112,6 +116,18 @@ internal sealed class UiAutomationCapture : ISelectionCapture
                 Text = joined,
                 Source = SelectionSource.UiAutomation,
             };
+    }
+
+    private static bool IsPassword(AutomationElement element)
+    {
+        try
+        {
+            return element.Current.IsPassword;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     private static bool TryGetTextPattern(AutomationElement element, out TextPattern? pattern)

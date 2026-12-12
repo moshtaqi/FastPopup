@@ -1,6 +1,19 @@
+# FastPopup 0.2.0
+
+## Fixed
+
+- `Alt+Up` and `Alt+Down` now walk through recent lookups. They did nothing before.
+- A page that stalls part way gives up after 8 seconds. It used to spin forever.
+- Starting FastPopup twice no longer crashes the second copy.
+- Password fields are recognised and skipped.
+- The clipboard is left alone when its contents could not be put back.
+- Words answered from the cache appear in history, and the star is right for words you type.
+- Short Persian lines start at the right edge, and faint text is easier to read.
+- `Enter` on a focused button presses that button.
+
 # FastPopup 0.1.0
 
-First release. A system-wide English to Persian popup dictionary for Windows.
+First version. A system-wide English to Persian popup dictionary for Windows.
 
 ## What works
 
@@ -31,7 +44,6 @@ First release. A system-wide English to Persian popup dictionary for Windows.
 | Selection capture, UI Automation | 25 to 50 ms |
 | Installer size | 44.5 MB |
 | Private memory, idle | 64 MB |
-| Tests | 73, all passing offline |
 
 ## Known limitations
 
@@ -48,5 +60,4 @@ First release. A system-wide English to Persian popup dictionary for Windows.
 ## Not included
 
 Favourites are stored and exportable, but the TOEFL study mode, spaced repetition, Anki export,
-OCR capture and contextual sentence capture described in the specification are deliberately left
-for later, as it asks.
+OCR capture and contextual sentence capture are deliberately left for later.

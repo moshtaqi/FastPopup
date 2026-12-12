@@ -51,7 +51,8 @@
         <Setter Property="FontSize" Value="15.5" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Meaning}" />
         <Setter Property="FlowDirection" Value="RightToLeft" />
-        <Setter Property="TextAlignment" Value="Right" />
+        <!-- WPF mirrors alignment in right-to-left text, so "Left" is the right-hand edge. -->
+        <Setter Property="TextAlignment" Value="Left" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="LineHeight" Value="27" />
         <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />

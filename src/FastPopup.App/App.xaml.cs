@@ -33,6 +33,7 @@ public partial class App : Application
     private const string InstanceMutexName = @"Local\FastPopup.SingleInstance";
 
     private Mutex? _instanceMutex;
+    private bool _ownsInstance;
 
     private SettingsStore _settings = null!;
     private ThemeManager _theme = null!;
@@ -49,12 +50,11 @@ public partial class App : Application
     private OverlayWindow _overlay = null!;
     private OverlayViewModel _overlayViewModel = null!;
 
-    private List<string> _historyTrail = [];
-    private int _historyIndex = -1;
+    private readonly HistoryTrail _historyTrail = new();
     private CancellationTokenSource? _captureCancellation;
 
     public static string Version =>
-        Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.1.0";
+        Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.2.0";
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -104,10 +104,16 @@ public partial class App : Application
 
     // ------------------------------------------------------------- construction
 
+    /// <summary>A copy with its own data folder is a separate app and may run beside the installed one.</summary>
+    private static string InstanceName() =>
+        AppPaths.CustomHome is { } home
+            ? $"{InstanceMutexName}.{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(home.ToUpperInvariant())))[..16]}"
+            : InstanceMutexName;
+
     private bool ClaimSingleInstance()
     {
-        _instanceMutex = new Mutex(initiallyOwned: true, InstanceMutexName, out var created);
-        return created;
+        _instanceMutex = new Mutex(initiallyOwned: true, InstanceName(), out _ownsInstance);
+        return _ownsInstance;
     }
 
     private void BuildStorage()
@@ -162,7 +168,13 @@ public partial class App : Application
         _overlayViewModel.OpenExternallyRequested += (_, _) => OpenOnFastdic();
         _overlayViewModel.PlayRequested += (_, phonetic) => _audio.Play(phonetic.AudioUrl);
 
-        _overlay.HistoryStepRequested += (_, direction) => StepHistory(direction);
+        _overlayViewModel.ResultShown += (_, fromHistory) =>
+        {
+            UpdateSavedState();
+            if (!fromHistory) RefreshHistoryTrail();
+        };
+
+        _overlay.HistoryStepRequested += (_, step) => StepHistory(step);
         _overlay.PositionRemembered += (_, position) =>
             _settings.Update(s => s with { LastOverlayX = position.X, LastOverlayY = position.Y });
 
@@ -294,8 +306,6 @@ public partial class App : Application
                     _overlay.ActivateForInput(normalized.Display);
                     Log.Debug($"Overlay visible {stopwatch.ElapsedMilliseconds} ms after the shortcut.");
                     await _overlayViewModel.SearchAsync().ConfigureAwait(true);
-                    UpdateSavedState();
-                    RefreshHistoryTrail();
                     return;
                 }
             }
@@ -379,8 +389,7 @@ public partial class App : Application
 
         try
         {
-            _historyTrail = [.. _history.Recent(50).Select(h => h.Query)];
-            _historyIndex = -1;
+            _historyTrail.Reset(_history.Recent(50).Where(h => h.Successful).Select(h => h.Query));
         }
         catch (Exception ex)
         {
@@ -389,15 +398,13 @@ public partial class App : Application
     }
 
     /// <summary>Alt+Up and Alt+Down walk back and forth through recent lookups.</summary>
-    private void StepHistory(int direction)
+    private void StepHistory(HistoryStep step)
     {
-        if (_historyTrail.Count == 0) return;
-
-        _historyIndex = Math.Clamp(_historyIndex + direction, 0, _historyTrail.Count - 1);
-        var query = _historyTrail[_historyIndex];
+        var query = step == HistoryStep.Older ? _historyTrail.Older(_overlayViewModel.Query) : _historyTrail.Newer();
+        if (query is null) return;
 
         _overlayViewModel.SetQuerySilently(query);
-        _ = _overlayViewModel.SearchAsync();
+        _ = _overlayViewModel.SearchAsync(fromHistory: true);
     }
 
     // ------------------------------------------------------------------- windows
@@ -474,7 +481,8 @@ public partial class App : Application
         _http?.Dispose();
         _database?.Dispose();
 
-        _instanceMutex?.ReleaseMutex();
+        // Releasing a lock this process never held throws, which is the case for a second copy.
+        if (_ownsInstance) _instanceMutex?.ReleaseMutex();
         _instanceMutex?.Dispose();
 
         base.OnExit(e);

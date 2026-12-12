@@ -45,6 +45,10 @@ internal sealed class ClipboardCapture : ISelectionCapture
         // 1. Remember what the clipboard holds, across every format we can round-trip.
         var snapshot = ClipboardGuard.Take();
 
+        // Copying now would destroy something that could not be put back. Typing the word is better.
+        if (!snapshot.Readable || snapshot.WouldBeLost)
+            return CaptureResult.Failed(SelectionSource.Clipboard, "The clipboard could not be preserved, so nothing was copied.");
+
         // 2. Record the sequence number so we can tell whether the copy actually landed.
         var before = ClipboardGuard.SequenceNumber();
 

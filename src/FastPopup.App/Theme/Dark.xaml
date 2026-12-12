@@ -10,7 +10,7 @@
 
     <SolidColorBrush x:Key="Brush.Text"           Color="#F3F3F7" />
     <SolidColorBrush x:Key="Brush.TextSecondary"  Color="#9A9AA9" />
-    <SolidColorBrush x:Key="Brush.TextMuted"      Color="#6B6B7A" />
+    <SolidColorBrush x:Key="Brush.TextMuted"      Color="#8C8C9B" />
 
     <!-- Persian glosses sit a step brighter than the English metadata around them. -->
     <SolidColorBrush x:Key="Brush.Meaning"        Color="#FFFFFF" />

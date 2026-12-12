@@ -4,8 +4,8 @@ using FastPopup.Core.Dictionary.Providers;
 namespace FastPopup.Core.Tests;
 
 /// <summary>
-/// Parser tests run offline against pages captured from Fastdic. They are the early warning for a
-/// provider redesign: if Fastdic changes its markup, these fail before a release ships.
+/// Parser tests run offline against hand-written pages in the shape of a Fastdic word page.
+/// <see cref="LiveSiteTests"/> compares that shape with the real site when asked to.
 /// </summary>
 public class FastdicHtmlParserTests
 {
@@ -55,12 +55,11 @@ public class FastdicHtmlParserTests
     {
         var entry = Parse("word_multiple_pos.html", "record");
 
-        // "record" lists noun senses, then adjective, then more verb senses. Collapsing every verb
+        // "record" lists verb senses, nouns, an adjective, then verbs again. Collapsing every verb
         // into one block would reorder senses the provider deliberately kept apart.
         var sequence = entry.Groups.Select(g => g.PartOfSpeech).ToList();
 
-        Assert.True(sequence.Count >= 3);
-        Assert.Equal(sequence.Count, entry.Groups.Count);
+        Assert.Equal(["verb - transitive", "noun", "adjective", "verb - intransitive"], sequence);
     }
 
     [Fact]
@@ -97,7 +96,7 @@ public class FastdicHtmlParserTests
     {
         var entry = Parse("word_multiple_pos.html", "record");
 
-        Assert.NotEmpty(entry.Synonyms);
+        Assert.Equal(["log", "note", "register"], entry.Synonyms); // and no antonyms
         Assert.NotEmpty(entry.Forms);
         Assert.All(entry.Forms, f => Assert.False(string.IsNullOrWhiteSpace(f.Value)));
     }
